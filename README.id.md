@@ -14,7 +14,9 @@ Jika sudah berlangganan Suite, cukup segarkan langganan tersebut. Jika sebelumny
 
 ## Iklan di dalam aplikasi
 
-Untuk menyaring sebagian iklan di artikel akun resmi WeChat atau beranda Bilibili, gunakan Loon 3.5.1 (build 978) atau yang lebih baru. Aktifkan penulisan ulang dan dekripsi HTTPS untuk host yang terdaftar, lalu percayai sertifikat Loon yang Anda buat sendiri di perangkat. Permintaan lain ke host yang sama juga dapat didekripsi. Proses koneksi dan pengolahan respons membutuhkan waktu tambahan. [Panduan dekripsi HTTPS dari Loon](https://nsloon.app/docs/MitM/)
+Untuk menyaring sebagian iklan di artikel akun resmi WeChat, gunakan Loon 3.5.1 (build 978) atau yang lebih baru. Aktifkan penulisan ulang dan dekripsi HTTPS untuk host yang terdaftar, lalu percayai sertifikat Loon yang Anda buat sendiri di perangkat. Permintaan lain ke host yang sama juga dapat didekripsi. Proses koneksi dan pengolahan respons membutuhkan waktu tambahan. [Panduan dekripsi HTTPS dari Loon](https://nsloon.app/docs/MitM/)
+
+Plugin ini mempertahankan koneksi HTTPS aplikasi Bilibili ke `app.bilibili.com`. Iklan mungkin muncul saat aplikasi dibuka, di beranda, dan di deretan video vertikal.
 
 Aturan untuk beranda rekomendasi Douyin telah diuji dengan sampel respons. Hasil pada versi aplikasi saat ini masih perlu diperiksa langsung di perangkat. Segmen sponsor yang direkam di dalam video tetap diputar.
 
@@ -24,7 +26,7 @@ Alat untuk situs YouTube mencoba menekan tombol Lewati Iklan resmi saat tombolny
 
 ## Pembaruan
 
-GitHub mencocokkan daftar host iklan dengan sumbernya setiap hari dan menjalankan audit keamanan pada setiap pemeriksaan. Perubahan pada daftar host yang disetujui otomatis terbit di URL langganan yang sama setelah lolos audit dan seluruh pengujian. Sumber aturan untuk iklan dalam aplikasi seperti Bilibili dan JD juga diperiksa setiap hari. Perubahan pada aturan tersebut menjalani peninjauan keamanan tersendiri sebelum diterbitkan.
+GitHub mencocokkan daftar host iklan dengan sumbernya setiap hari dan menjalankan audit keamanan pada setiap pemeriksaan. Perubahan pada daftar host yang disetujui otomatis terbit di URL langganan yang sama setelah lolos audit dan seluruh pengujian. Sumber aturan untuk iklan dalam aplikasi seperti Pinduoduo dan JD juga diperiksa setiap hari. Perubahan pada aturan tersebut menjalani peninjauan keamanan tersendiri sebelum diterbitkan.
 
 Alamat langganan mengikuti cabang `main`. Atur Loon untuk memeriksa sumber daya eksternal setiap hari. Untuk kembali ke versi lama, ganti `main` pada alamat langganan dengan hash lengkap commit yang diinginkan. [Riwayat perubahan](https://github.com/lingjieheti/loon-adlite/commits/main/)
 
