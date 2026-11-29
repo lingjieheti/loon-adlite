@@ -2,7 +2,7 @@
 #!desc = iPhone 和 iPad 共用。域名拦截无需证书。为指定主机开启 HTTPS 解密后，还可过滤部分开屏和信息流广告。使用 Loon 原生规则。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
-#!date = 2026-11-27
+#!date = 2026-11-29
 
 [Rule]
 # Google AdMob / Ad Manager
@@ -175,15 +175,6 @@ response if ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/advertisement_report\
 # 微信文章的独立广告接口及阅读互动接口。只处理声明为 JSON 且含广告列表和计数的响应，保留阅读数和评论。
 response if ${url} ~= /^https:\/\/mp\.weixin\.qq\.com\/mp\/(?:getappmsgad|getappmsgext)(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`def ok: type == "object" and ((has("ret") | not) or .ret == 0); if ok and (.base_resp == null or (.base_resp | ok)) and (.appmsgstat == null or (.appmsgstat | ok)) and (.advertisement_info | type) == "array" and (.advertisement_num | type) == "number" and .advertisement_num >= 0 then .advertisement_info = [] | .advertisement_num = 0 else . end`)
 
-# 哔哩哔哩 App 首页。卡片类型和去向同时匹配才剔除，混排横幅仅移除广告子项。
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`def banner_ad: type == "object" and (.type == "ad" or .type == "ad_inline"); def clean_card: if type != "object" then . else .card_type as $kind | if $kind == "cm_v1" or $kind == "cm_v2" then .card_goto as $goto | select((($goto | IN("ad_web_s", "ad_av", "ad_web_gif")) or ($kind == "cm_v2" and ($goto | IN("ad_player", "ad_inline_3d", "ad_inline_eggs", "ad_inline_live")))) | not) elif $kind == "cm_double_v9" then select(.card_goto != "ad_inline_av") elif ($kind == "banner_v8" or $kind == "banner_ipad_v8") and .card_goto == "banner" and (.banner_item | type) == "array" and any(.banner_item[]; banner_ad) then .banner_item |= map(select(banner_ad | not)) else . end end; if type == "object" and .code == 0 and .error == null and ((has("success") | not) or .success == true) and (.data | type) == "object" and (.data.items | type) == "array" then .data.items |= map(clean_card) else . end`)
-
-# 哔哩哔哩 App 竖屏推荐 · 仅筛选带明确创意标记的混排广告
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\/story(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`def advert: type == "object" and .card_goto == "vertical_ad_av" and (.ad_info | type) == "object" and .ad_info.is_ad == true and (.ad_info.creative_id | type) == "number" and .ad_info.creative_id > 0; def video: type == "object" and .card_goto == "vertical_av"; if type == "object" and .code == 0 and .error == null and ((has("success") | not) or .success == true) and (.data | type) == "object" and (.data.items | type) == "array" and any(.data.items[]; video) and any(.data.items[]; advert) then .data.items |= map(select(advert | not)) else . end`)
-
-# 哔哩哔哩 App 开屏。只去同时带两种商业标记的素材，按同一响应里的已知素材 ID 清理对应排期和缓存引用。
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/list(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`def material_id: type == "number" and . >= 1 and . <= 2147483647 and . == floor; def id_key: (if type == "string" then (tonumber? // .) else . end) | if material_id then floor | tostring else tostring end; def ad: type == "object" and .is_ad == true and .cm_mark == 1 and (.id | material_id); if type == "object" and .code == 0 and .error == null and ((has("success") | not) or .success == true) and (.data | type) == "object" and (.data.list | type) == "array" and any(.data.list[]; ad) then (reduce (.data.list[] | objects | select(.id | type == "string" or type == "number")) as $row ({}; ($row.id | id_key) as $key | .[$key] = (.[$key] != false and ($row | ad)))) as $ad_ids | def removed: material_id and (id_key as $key | $ad_ids[$key] == true); .data.list |= map(select(ad | not)) | if (.data.show | type) == "array" then .data.show |= map(select((type == "object" and (.id | removed)) | not)) else . end | if (.data.keep_ids | type) == "array" then .data.keep_ids |= map(select(removed | not)) else . end else . end`)
-
 # 京东 · 商品搜索广告的展示像素
 request if ${url} ~= /^https:\/\/im-x\.jd\.com\/dsp\/np\?log=[A-Za-z0-9_-]+&v=404$/ && ${request.method} == "GET" then reject_img(200)
 
@@ -257,4 +248,4 @@ response if ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v[0
 response if ${url} ~= /^https:\/\/api\.zhihu\.com\/topstory\/recommend\/?(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`if type == "object" and .error == null and ((has("code") | not) or .code == 0) and ((has("success") | not) or .success == true) and (.data | type) == "array" then .data |= map(select(if type == "object" then .type != "feed_advert" else true end)) else . end`)
 
 [MitM]
-hostname = mp.weixin.qq.com, app.bilibili.com, bdsp-x.jd.com, im-x.jd.com, ifs.tanx.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api.amemv.com, api.weibo.cn, api.coolapk.com, mop.meituan.com, wmapi.meituan.com, rms.meituan.com, t-dsp.pinduoduo.com, api.pinduoduo.com, amap-aos-info-nogw.amap.com, edith.xiaohongshu.com, rec.xiaohongshu.com, api.zhihu.com, cards.iqiyi.com, t7z.cupid.iqiyi.com, cdn-xyk-app.bankofbeijing.com.cn, api-ios.zhipin.com, homefront.qunar.com
+hostname = mp.weixin.qq.com, bdsp-x.jd.com, im-x.jd.com, ifs.tanx.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api.amemv.com, api.weibo.cn, api.coolapk.com, mop.meituan.com, wmapi.meituan.com, rms.meituan.com, t-dsp.pinduoduo.com, api.pinduoduo.com, amap-aos-info-nogw.amap.com, edith.xiaohongshu.com, rec.xiaohongshu.com, api.zhihu.com, cards.iqiyi.com, t7z.cupid.iqiyi.com, cdn-xyk-app.bankofbeijing.com.cn, api-ios.zhipin.com, homefront.qunar.com

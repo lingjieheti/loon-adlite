@@ -14,7 +14,9 @@ Si ya tienes una suscripción a Suite, basta con actualizarla. Si usabas otro co
 
 ## Anuncios dentro de las aplicaciones
 
-Para filtrar algunos anuncios en artículos de cuentas oficiales de WeChat o en el inicio de Bilibili, usa Loon 3.5.1 (compilación 978) o posterior. Activa la reescritura y el descifrado HTTPS para los hosts indicados y marca tu propio certificado de Loon como de confianza en el dispositivo. También pueden descifrarse otras solicitudes a esos hosts. Establecer la conexión y procesar las respuestas lleva más tiempo. [Guía de descifrado de Loon](https://nsloon.app/docs/MitM/)
+Para filtrar algunos anuncios en artículos de cuentas oficiales de WeChat, usa Loon 3.5.1 (compilación 978) o posterior. Activa la reescritura y el descifrado HTTPS para los hosts indicados y marca tu propio certificado de Loon como de confianza en el dispositivo. También pueden descifrarse otras solicitudes a esos hosts. Establecer la conexión y procesar las respuestas lleva más tiempo. [Guía de descifrado de Loon](https://nsloon.app/docs/MitM/)
+
+El complemento mantiene intacta la conexión HTTPS de Bilibili con `app.bilibili.com`. Pueden aparecer anuncios al abrir la aplicación, en la página de inicio y entre los vídeos verticales.
 
 Las reglas para las recomendaciones de Douyin se han probado con muestras de respuestas. Aún falta comprobar su efecto en un dispositivo con la versión actual de la aplicación. Los segmentos patrocinados que forman parte del vídeo se siguen reproduciendo.
 
@@ -24,7 +26,7 @@ En la web de YouTube, un script intenta pulsar el botón oficial para saltar el 
 
 ## Actualizaciones
 
-GitHub coteja a diario los dominios publicitarios con su fuente y realiza una auditoría de seguridad en cada revisión. Los cambios en la lista de dominios aprobados se publican automáticamente en la misma dirección de suscripción tras superar la auditoría y todas las pruebas. También se comprueban a diario las fuentes de los filtros integrados de aplicaciones como Bilibili y JD. Los cambios en esos filtros requieren una revisión de seguridad específica antes de su publicación.
+GitHub coteja a diario los dominios publicitarios con su fuente y realiza una auditoría de seguridad en cada revisión. Los cambios en la lista de dominios aprobados se publican automáticamente en la misma dirección de suscripción tras superar la auditoría y todas las pruebas. También se comprueban a diario las fuentes de los filtros integrados de aplicaciones como Pinduoduo y JD. Los cambios en esos filtros requieren una revisión de seguridad específica antes de su publicación.
 
 La suscripción sigue la rama `main`. Puedes configurar Loon para que compruebe los recursos externos a diario. Para volver a una versión anterior, sustituye `main` en la dirección de suscripción por el hash completo del commit que quieras. [Historial de versiones](https://github.com/lingjieheti/loon-adlite/commits/main/)
 

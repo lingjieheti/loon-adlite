@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import test_suite as shared
 
 
-INLINE_HOSTS = frozenset({"mp.weixin.qq.com", "app.bilibili.com"})
+INLINE_HOSTS = frozenset({"mp.weixin.qq.com"})
 REVIEWED_HOSTS = INLINE_HOSTS | frozenset("""
     bdsp-x.jd.com im-x.jd.com ifs.tanx.com t-dsp.pinduoduo.com
     api3-core-c.amemv.com api3-normal-c.amemv.com api.amemv.com
@@ -70,7 +70,7 @@ class PluginPrivacy(unittest.TestCase):
     def test_every_published_plugin_has_only_its_reviewed_permissions(self):
         self.assertEqual({p.relative_to(shared.ROOT).as_posix() for p in shared.ROOT.rglob("*.lpx")},
                          set(PROFILES))
-        self.assertEqual(len(REVIEWED_HOSTS), 24)
+        self.assertEqual(len(REVIEWED_HOSTS), 23)
         for name in PROFILES:
             with self.subTest(name=name):
                 audit(shared.ROOT / name)

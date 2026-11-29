@@ -57,7 +57,6 @@ RESPONSE_URLS = (
     ("https://mp.weixin.qq.com/mp/advertisement_report?report_type=1&tid=demo&aid=314&gh_id=&adver_group_id=7"
      "&apurl=https%3A%2F%2Fexample.org&pos_type=1&ad_sign_data=example&devicetype=iOS&clientversion=1&x5=0&f=json"),
     "https://api.pinduoduo.com/search?page=1&q=books",
-    "https://app.bilibili.com/x/v2/splash/list",
     "https://api3-core-c.amemv.com/aweme/v1/feed",
     "https://api3-normal-c.amemv.com/aweme/v2/feed",
     "https://api.amemv.com/aweme/v1/feed",
@@ -74,8 +73,6 @@ RESPONSE_URLS = (
     "https://cards.iqiyi.com/views_search/3.0/search",
     "https://t7z.cupid.iqiyi.com/mixer",
     "https://mp.weixin.qq.com/mp/getappmsgad", "https://mp.weixin.qq.com/mp/getappmsgext",
-    "https://app.bilibili.com/x/v2/feed/index",
-    "https://app.bilibili.com/x/v2/feed/index/story",
 )
 
 
@@ -228,8 +225,8 @@ class AdSuite(unittest.TestCase):
         }
         self.assertTrue({f"DOMAIN,{host},REJECT" for host in original_hosts}.issubset(lite["rule"]))
         inline = read_sections(ROOT / "iPad-InlineAds.lpx")["rewrite"]
-        self.assertEqual(len(inline), 7)
-        self.assertEqual(sum(bool(Rewrite.parse(line).jq) for line in inline), 4)
+        self.assertEqual(len(inline), 4)
+        self.assertEqual(sum(bool(Rewrite.parse(line).jq) for line in inline), 1)
         self.assertTrue(set(inline).issubset(self.sections["rewrite"]))
 
     def test_web_ad_hosts_and_normal_web_traffic(self):

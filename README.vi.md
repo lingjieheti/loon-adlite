@@ -14,7 +14,9 @@ Nếu đã đăng ký bản Suite, bạn chỉ cần làm mới đăng ký hiệ
 
 ## Quảng cáo trong nội dung ứng dụng
 
-Để lọc một số quảng cáo trong bài viết của tài khoản chính thức WeChat hoặc trên trang chủ Bilibili, hãy dùng Loon 3.5.1 (bản dựng 978) trở lên. Bật quy tắc viết lại và giải mã HTTPS cho các máy chủ được liệt kê, rồi đặt thiết bị tin cậy chứng chỉ Loon do bạn tự tạo. Những yêu cầu khác tới cùng máy chủ cũng có thể được giải mã, làm tăng thời gian kết nối và xử lý. [Hướng dẫn giải mã HTTPS của Loon](https://nsloon.app/docs/MitM/)
+Để lọc một số quảng cáo trong bài viết của tài khoản chính thức WeChat, hãy dùng Loon 3.5.1 (bản dựng 978) trở lên. Bật quy tắc viết lại và giải mã HTTPS cho các máy chủ được liệt kê, rồi đặt thiết bị tin cậy chứng chỉ Loon do bạn tự tạo. Những yêu cầu khác tới cùng máy chủ cũng có thể được giải mã, làm tăng thời gian kết nối và xử lý. [Hướng dẫn giải mã HTTPS của Loon](https://nsloon.app/docs/MitM/)
+
+Tiện ích giữ nguyên kết nối HTTPS giữa ứng dụng Bilibili và `app.bilibili.com`. Quảng cáo có thể xuất hiện khi mở ứng dụng, trên trang chủ và trong mục video dọc.
 
 Quy tắc cho bảng tin Douyin đã được thử với dữ liệu mẫu. Hiệu quả trên phiên bản ứng dụng hiện tại vẫn cần kiểm tra trên thiết bị. Đoạn tài trợ ghi sẵn trong video vẫn phát.
 
@@ -24,7 +26,7 @@ Công cụ dành cho trang web YouTube thử bấm nút Bỏ qua quảng cáo kh
 
 ## Cập nhật
 
-Mỗi ngày, GitHub đối chiếu các tên miền quảng cáo với nguồn gốc của danh sách và kiểm tra bảo mật trong mỗi lần đối chiếu. Khi danh sách tên miền đã duyệt thay đổi, bản cập nhật chỉ được tự động đăng tại địa chỉ đăng ký cũ sau khi vượt qua kiểm tra bảo mật và toàn bộ kiểm thử. Nguồn của các quy tắc lọc quảng cáo trong ứng dụng như Bilibili và JD cũng được đối chiếu hằng ngày. Mọi thay đổi đối với các quy tắc này đều được đánh giá bảo mật riêng trước khi phát hành.
+Mỗi ngày, GitHub đối chiếu các tên miền quảng cáo với nguồn gốc của danh sách và kiểm tra bảo mật trong mỗi lần đối chiếu. Khi danh sách tên miền đã duyệt thay đổi, bản cập nhật chỉ được tự động đăng tại địa chỉ đăng ký cũ sau khi vượt qua kiểm tra bảo mật và toàn bộ kiểm thử. Nguồn của các quy tắc lọc quảng cáo trong ứng dụng như Pinduoduo và JD cũng được đối chiếu hằng ngày. Mọi thay đổi đối với các quy tắc này đều được đánh giá bảo mật riêng trước khi phát hành.
 
 Địa chỉ đăng ký theo nhánh `main`. Bạn có thể đặt Loon kiểm tra tài nguyên bên ngoài hằng ngày. Để quay lại bản cũ, thay `main` trong địa chỉ bằng mã băm đầy đủ của lần sửa đổi mong muốn. [Lịch sử thay đổi](https://github.com/lingjieheti/loon-adlite/commits/main/)
 
