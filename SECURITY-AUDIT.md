@@ -24,6 +24,12 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2026-11-30 · 每日上游复核的临时网关错误
+
+- 范围：每日上游复核读取 GitHub 时，针对 HTTP 502、503、504 和单次查询超时，分别等待 2 秒、4 秒再重试同一条只读查询。每条查询最多尝试三次。[原始失败记录](https://github.com/lingjieheti/loon-adlite/actions/runs/46261809613/attempts/1)
+- 风险：重复读取会延长故障期间的复核耗时。权限、限流、文件缺失和内容变化仍按原逻辑报告。重试耗尽仍以失败结束，复核任务只有读取权限。
+- 验证：用模拟网关错误、超时和永久性错误核对查询次数、退避时间与错误传播，并用真实上游复核运行检查完整文件清单。本次改动仅涉及维护程序、测试和审计记录，三份订阅各自与先前发布版本的文件内容完全相同。
+
 ### 2026-11-29 · 哔哩哔哩 App 备用播放和竖屏预加载
 
 - 范围：懒人版与内嵌版移除 `app.bilibili.com` 的 HTTPS 解密及其首页、竖屏推荐、开屏三条 JSON 复写。B 站客户端协议资料将它列为备用 gRPC 主机。匿名访问竖屏相关推荐也返回了带视频跳转地址及播放参数的普通卡片。[客户端主机说明](https://github.com/sessionhu/bilibili-API-collect/blob/f5263d04570c9dcd1d1554a0c67651c532fe1b6a/grpc_api/readme.md#L10-L16) · [iOS 预加载记录](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L222-L251)

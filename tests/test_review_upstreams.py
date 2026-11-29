@@ -1,10 +1,11 @@
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".github" / "scripts"))
@@ -20,6 +21,42 @@ def link(repo, path, revision=PIN):
 
 
 class SourceReviewTests(unittest.TestCase):
+    def test_retries_same_query_after_transient_failure(self):
+        success = subprocess.CompletedProcess(["gh"], 0, stdout='{"data":{"repository":{"name":"repo"}}}')
+        errors = (
+            subprocess.CalledProcessError(1, ["gh"], stderr="gh: HTTP 502\n"),
+            subprocess.CalledProcessError(1, ["gh"], stderr="gh: HTTP 504\n"),
+            subprocess.CalledProcessError(1, ["gh"], stderr="gh: Service Unavailable (HTTP 503)\n"),
+            subprocess.TimeoutExpired(["gh"], timeout=45),
+        )
+        for error in errors:
+            with (self.subTest(error=str(error)), redirect_stderr(StringIO()), patch("time.sleep") as sleep,
+                  patch.object(review.subprocess, "run", side_effect=[error, success]) as run):
+                self.assertEqual(review.repository_fields("abc/repo", ["name"]), {"name": "repo"})
+                self.assertEqual(run.call_count, 2)
+                self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+                sleep.assert_called_once_with(2)
+
+    def test_repeated_gateway_timeout_propagates_after_third_attempt(self):
+        error = subprocess.CalledProcessError(1, ["gh"], stderr="gh: HTTP 504")
+        with (redirect_stderr(StringIO()), patch("time.sleep") as sleep,
+              patch.object(review.subprocess, "run", side_effect=error) as run,
+              self.assertRaises(subprocess.CalledProcessError)):
+            review.repository_fields("abc/repo", ["name"])
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(sleep.call_args_list, [call(2), call(4)])
+
+    def test_permanent_errors_propagate_without_retry(self):
+        for message in ("gh: Forbidden (HTTP 403)", "gh: HTTP 404", "gh: HTTP 429",
+                        "gh: Could not resolve to a Repository"):
+            error = subprocess.CalledProcessError(1, ["gh"], stderr=message)
+            with (self.subTest(message=message), redirect_stderr(StringIO()), patch("time.sleep") as sleep,
+                  patch.object(review.subprocess, "run", side_effect=error) as run):
+                with self.assertRaises(subprocess.CalledProcessError):
+                    review.repository_fields("abc/repo", ["name"])
+                run.assert_called_once()
+                sleep.assert_not_called()
+
     def test_deduplicates_same_pin_across_guides_but_keeps_other_versions(self):
         sources = "\n".join([link("Owner/Repo", "A%20B.js#L4"),
                              link("lingjieheti/loon-adlite", "self.js")])
