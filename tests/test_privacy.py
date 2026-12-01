@@ -20,10 +20,35 @@ REVIEWED_HOSTS = INLINE_HOSTS | frozenset("""
     api-ios.zhipin.com
     homefront.qunar.com
 """.split())
+TV_PLUGIN = "AppleTV-AdLite.lpx"
+TV_LOCAL_BYPASS = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16"
+TV_GENERAL = [
+    f"bypass-tun = {TV_LOCAL_BYPASS},224.0.0.251/32,localhost,*.local",
+    f"skip-proxy = {TV_LOCAL_BYPASS},localhost,*.local",
+]
+TV_DIRECT = [
+    "IP-CIDR6,fc00::/7,DIRECT,no-resolve",
+    "IP-CIDR6,fe80::/10,DIRECT,no-resolve",
+    "IP-CIDR6,ff02::fb/128,DIRECT,no-resolve",
+    "DOMAIN-SUFFIX,push.apple.com,DIRECT",
+    "DOMAIN-SUFFIX,ess.apple.com,DIRECT",
+    "DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT",
+    "DOMAIN-SUFFIX,icloud.com,DIRECT",
+    "DOMAIN-SUFFIX,icloud.com.cn,DIRECT",
+    "DOMAIN-SUFFIX,icloud.apple.com,DIRECT",
+    "DOMAIN-SUFFIX,icloud-content.com,DIRECT",
+    "DOMAIN-SUFFIX,apzones.com,DIRECT",
+]
+TV_AD_HOSTS = frozenset("""
+    hbopenbid.pubmatic.com grid-bidder.criteo.com tlx.3lift.com
+    mi.gdt.qq.com pgdt.gtimg.cn adsmind.apdcdn.tc.qq.com adsmind.gdtimg.com
+    adx-open-service.youku.com yk-ssp.ad.youku.com ef-dongfeng.tanx.com
+""".split())
 PROFILES = {
     "iPad-AdSuite.lpx": {"rule", "rewrite", "mitm"},
     "iPad-InlineAds.lpx": {"rewrite", "mitm"},
     "iPad-AdLite.lpx": {"rule"},
+    TV_PLUGIN: {"general", "rule"},
 }
 METADATA = {"name", "desc", "author", "date", "loon_version", "homepage"}
 JQ_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
@@ -35,16 +60,31 @@ def audit(path):
     sections = shared.read_sections(path)
     if set(sections) != PROFILES[path.name]:
         raise ValueError(f"{path.name}: unexpected plugin sections {list(sections)}")
+    systems = []
     for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
         if line.startswith("#!"):
-            key, separator, _ = line[2:].partition("=")
-            if not separator or key.strip() not in METADATA:
+            key, separator, value = line[2:].partition("=")
+            key = key.strip()
+            if path.name == TV_PLUGIN and separator and key == "system":
+                systems.append(value.strip())
+            elif not separator or key not in METADATA:
                 raise ValueError(f"{path.name}: unreviewed plugin directive {key}")
-    for rule in sections.get("rule", []):
+    rules = sections.get("rule", [])
+    if path.name == TV_PLUGIN:
+        if systems != ["tvOS"] or sections["general"] != TV_GENERAL:
+            raise ValueError(f"{path.name}: unexpected platform or LAN bypass scope")
+        if rules[:len(TV_DIRECT)] != TV_DIRECT:
+            raise ValueError(f"{path.name}: unexpected Home-related direct routes")
+        rules = rules[len(TV_DIRECT):]
+    hosts = []
+    for rule in rules:
         fields = [field.strip() for field in rule.split(",")]
         if len(fields) != 3 or fields[0] != "DOMAIN" or fields[2] != "REJECT" or not shared.HOST.fullmatch(fields[1]):
             raise ValueError(f"{path.name}: expected a local reject for one exact domain: {rule}")
+        hosts.append(fields[1])
+    if path.name == TV_PLUGIN and (set(hosts) != TV_AD_HOSTS or len(hosts) != len(TV_AD_HOSTS)):
+        raise ValueError(f"{path.name}: unexpected Apple TV ad host set")
     if "mitm" in sections:
         declaration, = sections["mitm"]
         key, _, value = declaration.partition("=")
@@ -80,6 +120,7 @@ class PluginPrivacy(unittest.TestCase):
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN-SUFFIX,example.org,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN,*.example.org,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN,example.org,PROXY"),
+            ("iPad-AdLite.lpx", "#!author", "#!system = tvOS\n#!author"),
             ("iPad-AdLite.lpx", "[Rule]", "[MitM]\nhostname = example.org\n[Rule]"),
             ("iPad-AdSuite.lpx", "[Rule]", "[Remote Rule]\nhttps://example.org/rules\n[Rule]"),
             ("iPad-AdSuite.lpx", "[Rule]", "[Script]\nhttp-request .* script-path=https://example.org/log.js\n[Rule]"),
@@ -92,6 +133,15 @@ class PluginPrivacy(unittest.TestCase):
             ("iPad-InlineAds.lpx", "then response.json.jq(", "then response.body.mock("),
             ("iPad-InlineAds.lpx", "def ok:", 'include "external"; def ok:'),
             ("iPad-InlineAds.lpx", "def ok:", "$httpClient.get | def ok:"),
+            (TV_PLUGIN, "#!system = tvOS", "#!system = iOS,tvOS"),
+            (TV_PLUGIN, "#!system = tvOS", "#!system = tvOS\n#!system = tvOS"),
+            (TV_PLUGIN, "[General]", "[General]\ndns-server = 1.1.1.1"),
+            (TV_PLUGIN, "10.0.0.0/8", "0.0.0.0/0"),
+            (TV_PLUGIN, "fc00::/7", "::/0"),
+            (TV_PLUGIN, "push.apple.com", "apple.com"),
+            (TV_PLUGIN, "tlx.3lift.com", "play.itunes.apple.com"),
+            (TV_PLUGIN, "[Rule]", "[Script]\n[Rule]"),
+            (TV_PLUGIN, "[Rule]", "[MitM]\nhostname = *.icloud.com\n[Rule]"),
         ):
             with self.subTest(name=name, change=after):
                 path = shared.ROOT / name
