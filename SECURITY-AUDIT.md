@@ -24,6 +24,12 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2026-12-01 · Apple TV 专用轻量插件
+
+- 范围：新插件仅在 tvOS 使用已审查的 10 个广告主机，追加常见 IPv4 私网、Bonjour 的绕过范围，以及本地 IPv6 和苹果家庭相关云服务直连。插件只声明 General 和 Rule 两段。现有手机订阅和域名同步程序的文件内容沿用基线。 [插件说明](APPLE-TV.md)
+- 风险：自定义私网路由可能与局域网绕过范围重合。主配置中完全相同或更具体的 include-tun 项可覆盖对应 bypass-tun，主配置规则也可优先决策。Apple 服务采用已有网络的直连出口。共享投放的影视广告可能仍然显示。 [Loon 路由合并](https://nsloon.app/docs/Plugin/#主配置与插件的合并) · [Apple 网络要求](https://support.apple.com/en-us/101555)
+- 验证：发布审计锁定插件的平台、局域网绕过范围、IPv6 路由、苹果云服务域名和精确广告名单。测试覆盖越权、相似域名、主要流媒体播放域名及家庭中枢地址样本。真机导入、中枢状态、远程控制和实际广告命中仍待实测。 [权限测试](tests/test_privacy.py) · [路由测试](tests/test_apple_tv.py)
+
 ### 2026-11-30 · 每日上游复核的临时网关错误
 
 - 范围：每日上游复核读取 GitHub 时，针对 HTTP 502、503、504 和单次查询超时，分别等待 2 秒、4 秒再重试同一条只读查询。每条查询最多尝试三次。[原始失败记录](https://github.com/lingjieheti/loon-adlite/actions/runs/46261809613/attempts/1)
