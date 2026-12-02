@@ -1,7 +1,7 @@
 """Verify that domestic app ad hosts stay separate from adjacent content and account services."""
 import unittest
 
-from test_suite import ROOT, read_sections
+from test_suite import ROOT, read_sections, rejected_hosts
 
 
 # Reviewed ad hosts paired with ordinary services from the same app or publisher.
@@ -27,7 +27,7 @@ class DomesticDomainRules(unittest.TestCase):
     def test_both_subscriptions_block_only_the_named_ad_hosts(self):
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = read_sections(ROOT / name)
-            domains = {line.split(",")[1] for line in sections["rule"]}
+            domains = rejected_hosts(sections["rule"])
             intercepted = {h.strip() for line in sections.get("mitm", [])
                            for h in line.partition("=")[2].split(",")}
             for ads, keep in APP_HOSTS:

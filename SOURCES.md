@@ -6,6 +6,10 @@ GitHub Actions 每天北京时间 12:17 排期检查京东、腾讯和优酷的�
 
 GitHub 每天北京时间 11:27 排期比对本页和覆盖说明（COVERAGE.md）引用的固定版本 GitHub 文件。报告列出已变化、已移除和未能核对的文件，供维护者逐项复核。官网、Gist 等其他来源随功能更新人工核对。维护时先对照许可、设备权限和相关测试，再将选中的改动合入发布分支。[查看历次比对](https://github.com/lingjieheti/loon-adlite/actions/workflows/review-upstreams.yml)
 
+## 大疆服务直连
+
+轻量版和懒人版为 15 个已核对的大疆域名后缀设为直连。范围来自大疆官方域名清单、ROMO 公告、中国官网和 v2fly 的大疆域名表。v2fly 的 `data/dji` 参与每日来源比对，改动经审核和测试后随原插件发布。生效时按 Loon 的规则优先级处理，主配置里的本地规则优先于插件。 [大疆域名清单](https://security.dji.com/zh/guidelines) · [ROMO 公告](https://security.dji.com/zh/post/announcement-40) · [大疆中国官网入口](https://www.dji.com.cn/) · [v2fly 固定版本](https://github.com/v2fly/domain-list-community/blob/f3813aaebe12433cbbe0489cdc0fdec72e677aa7/data/dji) · [Loon 规则优先级](https://nsloon.app/docs/Rule/)
+
 ## Loon 去广告插件
 
 轻量版和合并版共用精确域名清单。内嵌版现有四条公众号原生复写，其中一条清理文章广告列表，三条处理广告监测，合并版全部包含。三个插件随本仓库发布，在设备上执行 Loon 原生规则。下表的上游链接用于核对域名、接口和字段，安装插件无需同时订阅这些来源。[轻量版](iPad-AdLite.lpx) · [内嵌版](iPad-InlineAds.lpx) · [合并版](iPad-AdSuite.lpx)

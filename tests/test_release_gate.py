@@ -52,6 +52,7 @@ class ReleaseAuditTests(unittest.TestCase):
             gate.run(self.base, head, False, report)
         self.assertEqual(report["变更文件"], ["README.md"])
         self.assertEqual(report["手工精确域名数"], 82)
+        self.assertEqual(report["直连域名后缀数"], 15)
         self.assertEqual(report["HTTPS 主机数"], 23)
         self.assertEqual(report["复写条数"], 29)
         with self.assertRaises(ValueError):

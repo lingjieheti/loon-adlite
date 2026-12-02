@@ -64,7 +64,7 @@ class Douyin(unittest.TestCase):
             "/api/ad/v16/splash/preloader", "/api/ad/v1/splash/stock/history",
             "/other?next=/aweme/v1/feed", "/api/ad/config?next=/api/ad/v1/splash/stock",
         )
-        blocked = {line.split(",")[1] for line in self.sections["rule"]}
+        blocked = shared.rejected_hosts(self.sections["rule"])
         intercepted = {h.strip() for h in self.sections["mitm"][0].split("=", 1)[1].split(",")}
         douyin_hosts = {h for h in intercepted if h in ("amemv.com", "snssdk.com")
                         or h.endswith((".amemv.com", ".snssdk.com"))}

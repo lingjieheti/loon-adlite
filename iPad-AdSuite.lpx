@@ -1,10 +1,27 @@
 #!name = 常用 App 去广告（懒人版）
-#!desc = iPhone 和 iPad 共用。域名拦截无需证书。为指定主机开启 HTTPS 解密后，还可过滤部分开屏和信息流广告。使用 Loon 原生规则。
+#!desc = iPhone 和 iPad 共用。广告域名拦截和大疆直连无需证书。为指定主机开启 HTTPS 解密后，还可过滤部分开屏和信息流广告。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
-#!date = 2026-11-29
+#!date = 2026-12-03
 
 [Rule]
+# 大疆服务直连
+DOMAIN-SUFFIX,dji.com,DIRECT
+DOMAIN-SUFFIX,dji.com.cn,DIRECT
+DOMAIN-SUFFIX,dji.ink,DIRECT
+DOMAIN-SUFFIX,dji.net,DIRECT
+DOMAIN-SUFFIX,djiag.com,DIRECT
+DOMAIN-SUFFIX,djicdn.com,DIRECT
+DOMAIN-SUFFIX,djienterprise.com,DIRECT
+DOMAIN-SUFFIX,djigate.com,DIRECT
+DOMAIN-SUFFIX,djiits.com,DIRECT
+DOMAIN-SUFFIX,djiops.com,DIRECT
+DOMAIN-SUFFIX,djiservice.org,DIRECT
+DOMAIN-SUFFIX,djivideos.com,DIRECT
+DOMAIN-SUFFIX,robomaster.com,DIRECT
+DOMAIN-SUFFIX,romo.tech,DIRECT
+DOMAIN-SUFFIX,skypixel.com,DIRECT
+
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT
 DOMAIN,securepubads.g.doubleclick.net,REJECT

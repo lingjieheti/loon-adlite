@@ -3,7 +3,7 @@
 from urllib.parse import urlsplit
 import unittest
 
-from test_suite import ROOT, Rewrite, read_sections
+from test_suite import ROOT, Rewrite, read_sections, rejected_hosts
 
 
 BUSINESS_URLS = (
@@ -39,7 +39,7 @@ class SharedBusinessGateways(unittest.TestCase):
     def test_business_and_retired_ad_urls_bypass_all_subscriptions(self):
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx", "iPad-InlineAds.lpx"):
             sections = read_sections(ROOT / name)
-            blocked = {line.split(",")[1] for line in sections.get("rule", [])}
+            blocked = rejected_hosts(sections.get("rule", []))
             decrypted = {host.strip() for line in sections.get("mitm", [])
                          for host in line.partition("=")[2].split(",")}
             rewrites = [Rewrite.parse(line) for line in sections.get("rewrite", [])]
