@@ -73,7 +73,7 @@ class ShoppingAppAds(unittest.TestCase):
         )
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx", "iPad-InlineAds.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
-            blocked = {line.split(",")[1] for line in sections.get("rule", [])}
+            blocked = shared.rejected_hosts(sections.get("rule", []))
             decrypted = {host.strip() for line in sections.get("mitm", [])
                          for host in line.partition("=")[2].split(",")}
             rewrites = [shared.Rewrite.parse(line) for line in sections.get("rewrite", [])]
@@ -101,7 +101,7 @@ class ShoppingAppAds(unittest.TestCase):
         )
         for name in ("iPad-AdLite.lpx", "iPad-InlineAds.lpx", "iPad-AdSuite.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
-            blocked = {line.split(",")[1] for line in sections.get("rule", [])}
+            blocked = shared.rejected_hosts(sections.get("rule", []))
             decrypted = {host.strip() for line in sections.get("mitm", [])
                          for host in line.partition("=")[2].split(",")}
             rewrites = [shared.Rewrite.parse(line) for line in sections.get("rewrite", [])]
@@ -114,7 +114,7 @@ class ShoppingAppAds(unittest.TestCase):
                         self.assertFalse(any(rule.matches(url, method=method) for rule in rewrites))
 
     def test_other_apps_message_and_transaction_requests_are_not_rewritten_or_rejected(self):
-        blocked = {line.split(",")[1] for line in self.suite["rule"]}
+        blocked = shared.rejected_hosts(self.suite["rule"])
         for url in (
             "https://long.weixin.qq.com/",
             "https://short.weixin.qq.com/",

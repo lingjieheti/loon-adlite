@@ -21,6 +21,12 @@ BIG_ID = 123456789012345678901234567891
 URL_PATTERN = r"\$\{url\} ~= /((?:\\.|[^/\\])*)/(i?)"
 MIME_PATTERN = r"\$\{response\.header\['Content-Type'\]\} ~= /((?:\\.|[^/\\])*)/(i?)"
 HOST = re.compile(r"(?:[a-z0-9]+(?:-+[a-z0-9]+)*\.)+[a-z]{2,}")
+DJI_SUFFIXES = """
+    dji.com dji.com.cn dji.ink dji.net djiag.com djicdn.com djienterprise.com
+    djigate.com djiits.com djiops.com djiservice.org djivideos.com robomaster.com
+    romo.tech skypixel.com
+""".split()
+DJI_DIRECT = [f"DOMAIN-SUFFIX,{suffix},DIRECT" for suffix in DJI_SUFFIXES]
 
 # Only this reviewed endpoint may receive an inline JSON acknowledgement without upstream I/O.
 WECHAT_IMPRESSION_ACTION = 'response.body.mock("json", `{"ret":0}`, 200)'
@@ -95,6 +101,21 @@ def read_sections(path):
     return sections
 
 
+def rejected_host(rule):
+    fields = [field.strip() for field in rule.split(",")]
+    if len(fields) == 3 and fields[0] == "DOMAIN" and fields[2] == "REJECT" and HOST.fullmatch(fields[1]):
+        return fields[1]
+    return None
+
+
+def rejected_hosts(rules):
+    return {host for rule in rules if (host := rejected_host(rule))}
+
+
+def matches_domain_suffix(host, suffixes):
+    return any(host == suffix or host.endswith("." + suffix) for suffix in suffixes)
+
+
 def compile_regex(match):
     return re.compile(match[1], re.IGNORECASE if match[2] else 0)
 
@@ -166,7 +187,7 @@ class ShoppingAdRequests(unittest.TestCase):
     def setUpClass(cls):
         suite = read_sections(ROOT / "iPad-AdSuite.lpx")
         cls.rules = [Rewrite.parse(line) for line in suite["rewrite"]]
-        cls.blocked_hosts = {line.split(",")[1] for line in suite["rule"]}
+        cls.blocked_hosts = rejected_hosts(suite["rule"])
         cls.mitm_hosts = {host.strip() for line in suite["mitm"]
                           for host in line.partition("=")[2].split(",")}
 
@@ -262,7 +283,7 @@ class AdSuite(unittest.TestCase):
         )
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = read_sections(ROOT / name)
-            blocked = {line.split(",")[1] for line in sections["rule"]}
+            blocked = rejected_hosts(sections["rule"])
             rewrites = [Rewrite.parse(line) for line in sections.get("rewrite", [])]
             for host in ("pubads.g.doubleclick.net", "dai.google.com"):
                 for path in paths:
@@ -273,20 +294,17 @@ class AdSuite(unittest.TestCase):
 
     def test_hosts_and_all_rule_entry_points(self):
         self.assertEqual(set(self.sections), {"rule", "rewrite", "mitm"})
-        rejected = []
-        for line in self.sections["rule"]:
-            kind, host, action = line.split(",")
-            self.assertEqual((kind, action), ("DOMAIN", "REJECT"))
-            self.assertIsNotNone(HOST.fullmatch(host))
-            rejected.append(host)
-        self.assertEqual(len(set(rejected)), len(rejected))
+        self.assertEqual(self.sections["rule"][:len(DJI_DIRECT)], DJI_DIRECT)
+        rejected = self.sections["rule"][len(DJI_DIRECT):]
+        blocked = rejected_hosts(rejected)
+        self.assertEqual(len(blocked), len(rejected))
         hostname_line, = self.sections["mitm"]
         key, value = hostname_line.split("=", 1)
         self.assertEqual(key.strip(), "hostname")
         intercepted = [x.strip() for x in value.split(",")]
         self.assertEqual(len(set(intercepted)), len(intercepted))
         self.assertTrue(all(HOST.fullmatch(h) for h in intercepted))
-        self.assertFalse(set(intercepted) & set(rejected))
+        self.assertFalse(set(intercepted) & blocked)
         urls = [*REQUEST_CASES, *RESPONSE_URLS]
         self.assertEqual({urlsplit(u).hostname for u in urls}, set(intercepted))
         for url in urls:
@@ -345,7 +363,7 @@ class AdSuite(unittest.TestCase):
         for url in REQUEST_CASES:
             host = urlsplit(url).hostname
             urls.extend([url.replace(host, host + ".example.org"), url.replace("https://", "http://")])
-        blocked = {line.split(",")[1] for line in self.sections["rule"]}
+        blocked = rejected_hosts(self.sections["rule"])
         for url in urls:
             with self.subTest(url=url):
                 self.assertNotIn(urlsplit(url).hostname, blocked)

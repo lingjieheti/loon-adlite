@@ -1,9 +1,26 @@
 #!name = iPad 轻量去广告
-#!desc = 仅按完整主机名拦截部分网页与 App 广告。激励广告可能无法领取，可随时停用。
+#!desc = 按完整主机名拦截部分广告，并为大疆服务设置直连。激励广告可能无法领取，可随时停用。
 #!author = lingjieheti
-#!date = 2026-11-27
+#!date = 2026-12-03
 
 [Rule]
+# 大疆服务直连
+DOMAIN-SUFFIX,dji.com,DIRECT
+DOMAIN-SUFFIX,dji.com.cn,DIRECT
+DOMAIN-SUFFIX,dji.ink,DIRECT
+DOMAIN-SUFFIX,dji.net,DIRECT
+DOMAIN-SUFFIX,djiag.com,DIRECT
+DOMAIN-SUFFIX,djicdn.com,DIRECT
+DOMAIN-SUFFIX,djienterprise.com,DIRECT
+DOMAIN-SUFFIX,djigate.com,DIRECT
+DOMAIN-SUFFIX,djiits.com,DIRECT
+DOMAIN-SUFFIX,djiops.com,DIRECT
+DOMAIN-SUFFIX,djiservice.org,DIRECT
+DOMAIN-SUFFIX,djivideos.com,DIRECT
+DOMAIN-SUFFIX,robomaster.com,DIRECT
+DOMAIN-SUFFIX,romo.tech,DIRECT
+DOMAIN-SUFFIX,skypixel.com,DIRECT
+
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT
 DOMAIN,securepubads.g.doubleclick.net,REJECT

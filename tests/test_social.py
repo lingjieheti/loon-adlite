@@ -115,7 +115,7 @@ class Social(unittest.TestCase):
         line, = self.sections["mitm"]
         hosts = {h.strip() for h in line.split("=", 1)[1].split(",")}
         self.assertTrue(expected_hosts.issubset(hosts))
-        blocked = {line.split(",")[1] for line in self.sections["rule"]}
+        blocked = shared.rejected_hosts(self.sections["rule"])
         self.assertFalse(expected_hosts & blocked)
         for url in ALL_URLS:
             for suffix in ("", "?page=2&count=10"):

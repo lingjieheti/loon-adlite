@@ -11,7 +11,7 @@ class AdResources(unittest.TestCase):
                 "line-scdn.net", "profile.line-scdn.net", "obs.line-scdn.net"}
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
-            blocked = {line.split(",")[1] for line in sections["rule"]}
+            blocked = shared.rejected_hosts(sections["rule"])
             self.assertTrue(ad_hosts <= blocked)
             self.assertTrue(blocked.isdisjoint(keep | {"www." + host for host in ad_hosts}))
 
@@ -27,7 +27,7 @@ class AdResources(unittest.TestCase):
         }
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
-            blocked = {line.split(",")[1] for line in sections["rule"]}
+            blocked = shared.rejected_hosts(sections["rule"])
             mitm = {host.strip() for line in sections.get("mitm", [])
                     for host in line.partition("=")[2].split(",")}
             with self.subTest(plugin=name):
