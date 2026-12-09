@@ -24,6 +24,12 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2026-12-10 · 浏览器回归作业时限
+
+- 范围：将 `Plugin checks` 的作业时限从 10 分钟调到 20 分钟，给 WebKit 的系统依赖下载留出时间。 [首次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48095478088/attempts/1) · [再次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48368185860/attempts/1)
+- 风险：Ubuntu 镜像持续缓慢时，作业等待时间可能延长至 20 分钟。依赖版本、读取权限及发布前的必需检查沿用现有配置。 [GitHub 作业时限](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes)
+- 验证：对照工作流前后版本，核实差异仅涉及作业时限。草稿分支运行现有发布审计、离线测试及 Chromium 和 WebKit 模拟页面回归。 [发布检查](.github/workflows/check-plugins.yml)
+
 ### 2026-12-09 · 淘宝站内消息直连
 
 - 范围：iPhone 和 iPad 共用的懒人版及轻量版为淘宝网络调度、消息候选主机和私信连接新增三条精确直连规则。 [域名依据](COVERAGE.md#淘宝站内消息)
