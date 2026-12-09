@@ -44,7 +44,7 @@ TV_AD_HOSTS = frozenset("""
     mi.gdt.qq.com pgdt.gtimg.cn adsmind.apdcdn.tc.qq.com adsmind.gdtimg.com
     adx-open-service.youku.com yk-ssp.ad.youku.com ef-dongfeng.tanx.com
 """.split())
-DJI_PROFILES = {"iPad-AdLite.lpx", "iPad-AdSuite.lpx"}
+MOBILE_DIRECT_PROFILES = {"iPad-AdLite.lpx", "iPad-AdSuite.lpx"}
 PROFILES = {
     "iPad-AdSuite.lpx": {"rule", "rewrite", "mitm"},
     "iPad-InlineAds.lpx": {"rewrite", "mitm"},
@@ -55,6 +55,10 @@ METADATA = {"name", "desc", "author", "date", "loon_version", "homepage"}
 JQ_STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 JQ_IO = re.compile(r"(?<![\w.$])(?:import|include|module|env|input|inputs|debug|stderr)\b"
                    r"|\$(?:ENV|httpClient|task|httpAPI)\b")
+
+
+def overlaps_mobile_direct(host):
+    return host in shared.TAOBAO_MESSAGE_HOSTS or shared.matches_domain_suffix(host, shared.DJI_SUFFIXES)
 
 
 def audit(path):
@@ -78,17 +82,17 @@ def audit(path):
         if rules[:len(TV_DIRECT)] != TV_DIRECT:
             raise ValueError(f"{path.name}: unexpected Home-related direct routes")
         rules = rules[len(TV_DIRECT):]
-    elif path.name in DJI_PROFILES:
-        if rules[:len(shared.DJI_DIRECT)] != shared.DJI_DIRECT:
-            raise ValueError(f"{path.name}: unexpected DJI direct routes")
-        rules = rules[len(shared.DJI_DIRECT):]
+    elif path.name in MOBILE_DIRECT_PROFILES:
+        if rules[:len(shared.MOBILE_DIRECT)] != shared.MOBILE_DIRECT:
+            raise ValueError(f"{path.name}: unexpected mobile direct routes")
+        rules = rules[len(shared.MOBILE_DIRECT):]
     hosts = []
     for rule in rules:
         host = shared.rejected_host(rule)
         if host is None:
             raise ValueError(f"{path.name}: expected a local reject for one exact domain: {rule}")
-        if path.name in DJI_PROFILES and shared.matches_domain_suffix(host, shared.DJI_SUFFIXES):
-            raise ValueError(f"{path.name}: reject overlaps a DJI direct route: {host}")
+        if path.name in MOBILE_DIRECT_PROFILES and overlaps_mobile_direct(host):
+            raise ValueError(f"{path.name}: reject overlaps a mobile direct route: {host}")
         hosts.append(host)
     if path.name == TV_PLUGIN and (set(hosts) != TV_AD_HOSTS or len(hosts) != len(TV_AD_HOSTS)):
         raise ValueError(f"{path.name}: unexpected Apple TV ad host set")
@@ -99,10 +103,8 @@ def audit(path):
         allowed = INLINE_HOSTS if path.name == "iPad-InlineAds.lpx" else REVIEWED_HOSTS
         if key.strip() != "hostname" or len(hosts) != len(set(hosts)) or not set(hosts) <= allowed:
             raise ValueError(f"{path.name}: unexpected TLS decryption declaration: {declaration}")
-        if path.name in DJI_PROFILES and any(
-            shared.matches_domain_suffix(host, shared.DJI_SUFFIXES) for host in hosts
-        ):
-            raise ValueError(f"{path.name}: TLS decryption overlaps a DJI direct route")
+        if path.name in MOBILE_DIRECT_PROFILES and any(overlaps_mobile_direct(host) for host in hosts):
+            raise ValueError(f"{path.name}: TLS decryption overlaps a mobile direct route")
     rewrite_lines = sections.get("rewrite", [])
     if shared.WECHAT_IMPRESSION_MOCK in rewrite_lines:
         if (path.name not in {"iPad-InlineAds.lpx", "iPad-AdSuite.lpx"}
@@ -132,6 +134,8 @@ class PluginPrivacy(unittest.TestCase):
             ("iPad-AdSuite.lpx", "DOMAIN-SUFFIX,dji.com,DIRECT", "DOMAIN-SUFFIX,dji.com,PROXY"),
             ("iPad-AdSuite.lpx", "DOMAIN-SUFFIX,dji.com,DIRECT", "DOMAIN-SUFFIX,dji.com,DIRECT\nDOMAIN,account.dji.com,REJECT"),
             ("iPad-AdLite.lpx", "DOMAIN,googleads.g.doubleclick.net,REJECT", "DOMAIN,account.dji.com,REJECT"),
+            ("iPad-AdLite.lpx", "DOMAIN,amdc.m.taobao.com,DIRECT", "DOMAIN-SUFFIX,taobao.com,DIRECT"),
+            ("iPad-AdSuite.lpx", "DOMAIN,googleads.g.doubleclick.net,REJECT", "DOMAIN,msgacs.m.taobao.com,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN-SUFFIX,example.org,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN,*.example.org,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN,example.org,PROXY"),
@@ -169,10 +173,11 @@ class PluginPrivacy(unittest.TestCase):
                     audit(changed)
 
     def test_dji_direct_routes_match_domain_boundaries(self):
-        for name in DJI_PROFILES:
+        for name in MOBILE_DIRECT_PROFILES:
             with self.subTest(plugin=name):
                 rules = shared.read_sections(shared.ROOT / name)["rule"]
-                suffixes = [rule.split(",")[1] for rule in rules if rule.endswith(",DIRECT")]
+                suffixes = [rule.split(",")[1] for rule in rules
+                            if rule.startswith("DOMAIN-SUFFIX,") and rule.endswith(",DIRECT")]
                 self.assertEqual(len(suffixes), 15)
                 for host in ("dji.com", "account.dji.com", "fh.dji.com", "dl.djicdn.com",
                              "www.dji.com.cn", "www.skypixel.com", "www.djiops.com"):

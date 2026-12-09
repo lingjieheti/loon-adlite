@@ -27,6 +27,8 @@ DJI_SUFFIXES = """
     romo.tech skypixel.com
 """.split()
 DJI_DIRECT = [f"DOMAIN-SUFFIX,{suffix},DIRECT" for suffix in DJI_SUFFIXES]
+TAOBAO_MESSAGE_HOSTS = ("amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com")
+MOBILE_DIRECT = DJI_DIRECT + [f"DOMAIN,{host},DIRECT" for host in TAOBAO_MESSAGE_HOSTS]
 
 # Only this reviewed endpoint may receive an inline JSON acknowledgement without upstream I/O.
 WECHAT_IMPRESSION_ACTION = 'response.body.mock("json", `{"ret":0}`, 200)'
@@ -294,8 +296,8 @@ class AdSuite(unittest.TestCase):
 
     def test_hosts_and_all_rule_entry_points(self):
         self.assertEqual(set(self.sections), {"rule", "rewrite", "mitm"})
-        self.assertEqual(self.sections["rule"][:len(DJI_DIRECT)], DJI_DIRECT)
-        rejected = self.sections["rule"][len(DJI_DIRECT):]
+        self.assertEqual(self.sections["rule"][:len(MOBILE_DIRECT)], MOBILE_DIRECT)
+        rejected = self.sections["rule"][len(MOBILE_DIRECT):]
         blocked = rejected_hosts(rejected)
         self.assertEqual(len(blocked), len(rejected))
         hostname_line, = self.sections["mitm"]

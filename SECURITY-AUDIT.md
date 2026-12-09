@@ -24,6 +24,12 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2026-12-09 · 淘宝站内消息直连
+
+- 范围：iPhone 和 iPad 共用的懒人版及轻量版为淘宝网络调度、消息候选主机和私信连接新增三条精确直连规则。 [域名依据](COVERAGE.md#淘宝站内消息)
+- 风险：命中这些主机的连接可能更换出口，效果取决于设备当前网络及本地规则的优先级。 [Loon 规则优先级](https://nsloon.app/docs/Rule/)
+- 验证：发布审计单列精确直连与域名后缀直连。离线用例覆盖目标主机、相似域名、共享购物接口和淘宝网页广告回调。实际收信仍待真机复测。 [购物兼容测试](tests/test_shopping_apps.py) · [淘宝广告回调测试](tests/test_taobao_ad_callbacks.py)
+
 ### 2026-12-03 · 大疆服务直连
 
 - 范围：iPhone 和 iPad 的懒人版及轻量版加入同一组 15 条大疆域名后缀直连。原订阅地址继续发布，广告域名自动生成区保留原有范围。 [大疆域名来源](SOURCES.md#大疆服务直连)
