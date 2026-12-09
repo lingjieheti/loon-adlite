@@ -55,6 +55,10 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主�
 
 三条购物回调规则均在发出请求前匹配，其他方法及相邻业务路径继续转发。使用懒人版并启用 HTTPS 解密后，这三个具名主机的其他流量也可能在设备上解密。本次已离线检查公开样例和合成请求。两台设备上当前版本的广告命中、播放体验、下单流程和网速尚未实测。
 
+## 淘宝站内消息
+
+懒人版和轻量版在规则模式下为 `amdc.m.taobao.com`、`msgacs.m.taobao.com` 和 `wss-cntaobao.dingtalk.com` 设置精确直连。公开资料分别记录了淘宝移动端的 AMDC 调度、消息候选主机的 DNS 解析，以及淘宝私信使用的 WebSocket 主机。主配置里的本地规则优先。淘宝 10.70.0 的实际收信仍待真机验证。 [淘宝移动端调度研究](https://opendl.ifip-tc6.org/db/conf/networking/networking2023/1570888373.pdf) · [AMDC 拦截反馈](https://github.com/Loyalsoldier/clash-rules/issues/392) · [消息主机 DNS 记录](https://github.com/pymumu/smartdns/issues/2385) · [淘宝私信实现](https://github.com/cv-cat/catbus/blob/0e4418467abbb5e6318d3adea67141058bdb665a/docs/upstream-map.md#L72) · [Loon 规则顺序](https://nsloon.app/docs/Rule/)
+
 ## 抖音主 App
 
 这两条规则针对中国版抖音主 App 的推荐流和候选开屏路径。曾用于签名播放的 aweme.snssdk.com 保留原始 HTTPS 连接。2026-11-21 查到的中国区 App Store 版本为 **41.2.0**。上游分析的是 iOS **30.3.0** 的安装包，测试使用合成响应；更早的字段实现只标注支持到 16.2.0。目前缺少 41.2.0 的 iPhone 或 iPad 广告响应和实机命中记录，实际使用的主机、路径和编码可能已经变化。抖音极速版及国际版 TikTok 另用各自客户端。[中国区 App Store](https://apps.apple.com/cn/app/id1142110895) · [30.3.0 静态证据](https://github.com/belcheckyoung/Belcheck-QX-AdBlock/blob/12a4f9a5d21dd7efbf35b6b4d0e7e28889d6d24c/Docs/DouyinAdClean.md#L25-L53) · [旧版适配说明](https://github.com/Choler/Surge/blob/3d9d3ed61676cd0e3f309156e47e60f509ae612a/Module/douyin.sgmodule#L1-L15)

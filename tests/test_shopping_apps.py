@@ -54,7 +54,7 @@ class ShoppingAppAds(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.matches(url), [])
 
-    def test_message_and_shared_commerce_hosts_bypass_the_plugin(self):
+    def test_message_routes_preserve_chat_and_shared_commerce(self):
         # Offline route probes. Paths and ports do not establish current iOS endpoints.
         urls = (
             MTOP + "mtop.taobao.wireless.home.newface.awesome.get/1.0/",
@@ -63,7 +63,10 @@ class ShoppingAppAds(unittest.TestCase):
             "https://guide-acs.m.taobao.com/gw/mtop.cainiao.adx.flyad.getad/1.0/",
             "https://msgacs.m.taobao.com/accs/auth",
             "https://amdc.m.taobao.com/",
-            "https://wss-cntaobao.dingtalk.com/",
+            "wss://wss-cntaobao.dingtalk.com/",
+            "https://msgacs.m.taobao.com.example.org/accs/auth",
+            "https://online-msgacs.m.taobao.com/accs/auth",
+            "wss://sub.wss-cntaobao.dingtalk.com/",
             "https://acs.m.goofish.com/gw/mtop.taobao.idlemessage.session.sync/3.0/",
             "https://acs.m.goofish.com/gw/mtop.taobao.idlecommerce.splash.ads/1.0/",
             "https://acs.m.goofish.com/gw/mtop.taobao.idlecommerce.splash.async.ads/1.0/",
@@ -73,13 +76,18 @@ class ShoppingAppAds(unittest.TestCase):
         )
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx", "iPad-InlineAds.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
-            blocked = shared.rejected_hosts(sections.get("rule", []))
+            rules = sections.get("rule", [])
+            blocked = shared.rejected_hosts(rules)
+            direct = {line.split(",")[1] for line in rules
+                      if line.startswith("DOMAIN,") and line.endswith(",DIRECT")}
+            expected = set(shared.TAOBAO_MESSAGE_HOSTS) if name != "iPad-InlineAds.lpx" else set()
             decrypted = {host.strip() for line in sections.get("mitm", [])
                          for host in line.partition("=")[2].split(",")}
             rewrites = [shared.Rewrite.parse(line) for line in sections.get("rewrite", [])]
             for url in urls:
                 with self.subTest(plugin=name, url=url):
                     host = urlsplit(url).hostname
+                    self.assertEqual(host in direct, host in expected)
                     self.assertNotIn(host, blocked)
                     self.assertNotIn(host, decrypted)
                     for method in ("GET", "POST"):
