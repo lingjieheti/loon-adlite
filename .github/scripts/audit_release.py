@@ -75,6 +75,14 @@ def delta(old, new):
     return {"新增": sorted(new - old), "移除": sorted(old - new)}
 
 
+def transport_options(path):
+    entries = {}
+    for line in read_sections(path).get("general", []):
+        key, _, values = line.partition("=")
+        entries[key.strip()] = {host.strip() for host in values.split(",")}
+    return entries
+
+
 def run(base, head, managed, report, upstream=None):
     if not OID.fullmatch(base) or not (head == "HEAD" or OID.fullmatch(head)):
         raise ValueError("Expected a full base SHA and full head SHA or HEAD")
@@ -92,6 +100,9 @@ def run(base, head, managed, report, upstream=None):
     for name in PROFILES:
         audit_plugin(ROOT / name)
     suite = ROOT / "iPad-AdSuite.lpx"
+    transport = transport_options(suite)
+    if transport != transport_options(ROOT / "iPad-AdLite.lpx"):
+        raise ValueError("Subscriptions disagree on network bypass options")
     hosts, generated, tls, rewrites, direct, exact_direct = metrics(suite)
     lite_hosts, lite_generated, _, _, lite_direct, lite_exact_direct = metrics(ROOT / "iPad-AdLite.lpx")
     if (hosts, generated, direct, exact_direct) != (lite_hosts, lite_generated, lite_direct, lite_exact_direct) or any(
@@ -102,10 +113,17 @@ def run(base, head, managed, report, upstream=None):
         old = Path(directory) / suite.name
         old_bytes = blob(base, suite.name)
         if old_bytes is None:
+            old_transport = {}
             old_hosts, old_tls, old_rewrites, old_direct, old_exact_direct = set(), set(), set(), set(), set()
         else:
             old.write_bytes(old_bytes)
+            old_transport = transport_options(old)
             old_hosts, _, old_tls, old_rewrites, old_direct, old_exact_direct = metrics(old)
+    report["移动端网络选项"] = {
+        key: {"主机": sorted(transport.get(key, set())),
+              **delta(old_transport.get(key, set()), transport.get(key, set()))}
+        for key in sorted(old_transport.keys() | transport.keys())
+    }
     report.update({"手工精确域名数": len(hosts - generated), "自动精确域名数": len(generated),
                    "全部精确域名数": len(hosts), "精确域名变更": delta(old_hosts, hosts),
                    "直连域名后缀数": len(direct), "直连域名后缀变更": delta(old_direct, direct),

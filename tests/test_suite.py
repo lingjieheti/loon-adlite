@@ -27,7 +27,11 @@ DJI_SUFFIXES = """
     romo.tech skypixel.com
 """.split()
 DJI_DIRECT = [f"DOMAIN-SUFFIX,{suffix},DIRECT" for suffix in DJI_SUFFIXES]
-TAOBAO_MESSAGE_HOSTS = ("amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com")
+TAOBAO_TRANSPORT_HOSTS = ("amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com")
+TAOBAO_GATEWAYS = ("acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com")
+TAOBAO_MESSAGE_HOSTS = TAOBAO_TRANSPORT_HOSTS + TAOBAO_GATEWAYS
+MOBILE_GENERAL = [f"{key} = {','.join(TAOBAO_TRANSPORT_HOSTS)}"
+                  for key in ("bypass-tun", "skip-proxy", "real-ip")]
 MOBILE_DIRECT = DJI_DIRECT + [f"DOMAIN,{host},DIRECT" for host in TAOBAO_MESSAGE_HOSTS]
 
 # Only this reviewed endpoint may receive an inline JSON acknowledgement without upstream I/O.
@@ -234,7 +238,9 @@ class AdSuite(unittest.TestCase):
 
     def test_original_domains_and_inline_rules_are_preserved(self):
         lite = read_sections(ROOT / "iPad-AdLite.lpx")
-        self.assertEqual(set(lite), {"rule"})
+        self.assertEqual(set(lite), {"general", "rule"})
+        self.assertEqual(lite["general"], MOBILE_GENERAL)
+        self.assertEqual(lite["general"], self.sections["general"])
         self.assertEqual(lite["rule"], self.sections["rule"])
         self.assertEqual(len(set(lite["rule"])), len(lite["rule"]))
         original_hosts = {
@@ -295,7 +301,7 @@ class AdSuite(unittest.TestCase):
                         self.assertFalse(any(r.matches(url) for r in rewrites))
 
     def test_hosts_and_all_rule_entry_points(self):
-        self.assertEqual(set(self.sections), {"rule", "rewrite", "mitm"})
+        self.assertEqual(set(self.sections), {"general", "rule", "rewrite", "mitm"})
         self.assertEqual(self.sections["rule"][:len(MOBILE_DIRECT)], MOBILE_DIRECT)
         rejected = self.sections["rule"][len(MOBILE_DIRECT):]
         blocked = rejected_hosts(rejected)

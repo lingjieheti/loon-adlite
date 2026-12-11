@@ -46,9 +46,9 @@ TV_AD_HOSTS = frozenset("""
 """.split())
 MOBILE_DIRECT_PROFILES = {"iPad-AdLite.lpx", "iPad-AdSuite.lpx"}
 PROFILES = {
-    "iPad-AdSuite.lpx": {"rule", "rewrite", "mitm"},
+    "iPad-AdSuite.lpx": {"general", "rule", "rewrite", "mitm"},
     "iPad-InlineAds.lpx": {"rewrite", "mitm"},
-    "iPad-AdLite.lpx": {"rule"},
+    "iPad-AdLite.lpx": {"general", "rule"},
     TV_PLUGIN: {"general", "rule"},
 }
 METADATA = {"name", "desc", "author", "date", "loon_version", "homepage"}
@@ -83,6 +83,8 @@ def audit(path):
             raise ValueError(f"{path.name}: unexpected Home-related direct routes")
         rules = rules[len(TV_DIRECT):]
     elif path.name in MOBILE_DIRECT_PROFILES:
+        if sections["general"] != shared.MOBILE_GENERAL:
+            raise ValueError(f"{path.name}: unexpected mobile bypass or DNS scope")
         if rules[:len(shared.MOBILE_DIRECT)] != shared.MOBILE_DIRECT:
             raise ValueError(f"{path.name}: unexpected mobile direct routes")
         rules = rules[len(shared.MOBILE_DIRECT):]
@@ -135,6 +137,11 @@ class PluginPrivacy(unittest.TestCase):
             ("iPad-AdSuite.lpx", "DOMAIN-SUFFIX,dji.com,DIRECT", "DOMAIN-SUFFIX,dji.com,DIRECT\nDOMAIN,account.dji.com,REJECT"),
             ("iPad-AdLite.lpx", "DOMAIN,googleads.g.doubleclick.net,REJECT", "DOMAIN,account.dji.com,REJECT"),
             ("iPad-AdLite.lpx", "DOMAIN,amdc.m.taobao.com,DIRECT", "DOMAIN-SUFFIX,taobao.com,DIRECT"),
+            ("iPad-AdLite.lpx", "bypass-tun = amdc.m.taobao.com", "bypass-tun = *.taobao.com"),
+            ("iPad-AdSuite.lpx", "skip-proxy = amdc.m.taobao.com", "skip-proxy = 0.0.0.0/0"),
+            ("iPad-AdLite.lpx", "real-ip = amdc.m.taobao.com", "real-ip = acs.m.taobao.com"),
+            ("iPad-AdSuite.lpx", "[General]", "[General]\ndns-server = 1.1.1.1"),
+            ("iPad-AdSuite.lpx", "DOMAIN,h5api.m.taobao.com,DIRECT", "DOMAIN-SUFFIX,m.taobao.com,DIRECT"),
             ("iPad-AdSuite.lpx", "DOMAIN,googleads.g.doubleclick.net,REJECT", "DOMAIN,msgacs.m.taobao.com,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN-SUFFIX,example.org,REJECT"),
             ("iPad-AdLite.lpx", "[Rule]", "[Rule]\nDOMAIN,*.example.org,REJECT"),

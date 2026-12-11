@@ -1,8 +1,14 @@
 #!name = 常用 App 去广告（懒人版）
-#!desc = iPhone 和 iPad 共用。广告域名拦截和大疆直连无需证书。为指定主机开启 HTTPS 解密后，还可过滤部分开屏和信息流广告。
+#!desc = iPhone 和 iPad 共用。大疆服务和淘宝指定接口直连，淘宝消息及调度主机绕过隧道。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
-#!date = 2026-12-09
+#!date = 2026-12-11
+
+[General]
+# 仅针对淘宝消息与调度，保留共享购物网关的正常代理处理。
+bypass-tun = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
+skip-proxy = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
+real-ip = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
 
 [Rule]
 # 大疆服务直连
@@ -26,6 +32,10 @@ DOMAIN-SUFFIX,skypixel.com,DIRECT
 DOMAIN,amdc.m.taobao.com,DIRECT
 DOMAIN,msgacs.m.taobao.com,DIRECT
 DOMAIN,wss-cntaobao.dingtalk.com,DIRECT
+# 淘宝共享网关仅指定直连
+DOMAIN,acs.m.taobao.com,DIRECT
+DOMAIN,guide-acs.m.taobao.com,DIRECT
+DOMAIN,h5api.m.taobao.com,DIRECT
 
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT

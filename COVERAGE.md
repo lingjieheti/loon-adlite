@@ -57,7 +57,18 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主�
 
 ## 淘宝站内消息
 
-懒人版和轻量版在规则模式下为 `amdc.m.taobao.com`、`msgacs.m.taobao.com` 和 `wss-cntaobao.dingtalk.com` 设置精确直连。公开资料分别记录了淘宝移动端的 AMDC 调度、消息候选主机的 DNS 解析，以及淘宝私信使用的 WebSocket 主机。主配置里的本地规则优先。淘宝 10.70.0 的实际收信仍待真机验证。 [淘宝移动端调度研究](https://opendl.ifip-tc6.org/db/conf/networking/networking2023/1570888373.pdf) · [AMDC 拦截反馈](https://github.com/Loyalsoldier/clash-rules/issues/392) · [消息主机 DNS 记录](https://github.com/pymumu/smartdns/issues/2385) · [淘宝私信实现](https://github.com/cv-cat/catbus/blob/0e4418467abbb5e6318d3adea67141058bdb665a/docs/upstream-map.md#L72) · [Loon 规则顺序](https://nsloon.app/docs/Rule/)
+懒人版和轻量版对下列两组主机分别处理，不使用淘宝或钉钉的域名通配符。
+
+| 用途 | 完整主机名 | 处理方式 |
+| --- | --- | --- |
+| 网络调度、消息候选主机、旺旺连接 | `amdc.m.taobao.com`、`msgacs.m.taobao.com`、`wss-cntaobao.dingtalk.com` | 返回真实 IP，绕过 TUN 和 HTTP 代理，保留精确直连规则。 |
+| 共享 MTOP 网关及网页会话登录 | `acs.m.taobao.com`、`guide-acs.m.taobao.com`、`h5api.m.taobao.com` | 仅设精确直连。其他业务使用同一主机时也受此分流影响。 |
+
+淘宝的[旺旺网页入口](https://market.m.taobao.com/app/im/chat/index.html)及[聊天脚本](https://g.alicdn.com/im/chat-core/0.0.59/js/index.js)包含登录令牌接口和生产 WebSocket 主机。公开的[网关误拦记录](https://github.com/badmojr/1Hosts/issues/2851)涉及物流。网页实现、DNS 别名和接口可达性都不能证明当前 iOS 客户端的实际收发路径。
+
+Loon 会把插件的三个网络选项追加到主配置。绕过的连接可能不再出现在 Loon 的请求记录中，也可能跳过其他过滤。插件未更换 DNS 服务器，未添加解密主机，未设置固定 IP。应用自行解析、复用旧连接或直接连接 IP 时，域名例外可能无法生效。[插件合并说明](https://nsloon.app/docs/Plugin/) · [网络设置](https://nsloon.app/docs/General/)
+
+主配置中的本地分流优先于插件分流。淘宝 10.70.0 的实际收发仍待真机复测。[淘宝移动端调度研究](https://opendl.ifip-tc6.org/db/conf/networking/networking2023/1570888373.pdf) · [AMDC 拦截反馈](https://github.com/Loyalsoldier/clash-rules/issues/392) · [消息主机 DNS 记录](https://github.com/pymumu/smartdns/issues/2385) · [淘宝私信实现](https://github.com/cv-cat/catbus/blob/0e4418467abbb5e6318d3adea67141058bdb665a/docs/upstream-map.md#L72) · [Loon 规则顺序](https://nsloon.app/docs/Rule/)
 
 ## 抖音主 App
 
@@ -101,7 +112,7 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主�
 
 ### 淘宝消息排查
 
-在 Loon 刷新原订阅后，请用同一网络分别测试淘宝消息页能否收到新消息，以及锁屏时有无通知。若问题仍在，可在同一台设备上切换本插件，对比两次收到的情况。锁屏通知还可检查 iOS 里淘宝的通知权限。排查时记录 Loon 命中的规则和主机名即可，勿分享聊天内容或带令牌的完整请求 URL。[淘宝开放平台消息说明](https://developer.alibaba.com/docs/doc.htm?articleId=103423&docType=1&treeId=55) · [Apple 推送网络要求](https://support.apple.com/zh-cn/102266)
+在 Loon 的「配置 → 插件」刷新原订阅，重新连接 Loon，再彻底退出并打开淘宝。用同一网络测试商家会话的文字发送、前台接收和重新进入后的消息同步。锁屏通知单独测试。若仍异常，保持 Loon 开启，仅临时停用本插件对比，再恢复原开关。排查只需失败时间、主机名和命中策略，请保留聊天内容、令牌和完整请求地址的隐私。[淘宝开放平台消息说明](https://developer.alibaba.com/docs/doc.htm?articleId=103423&docType=1&treeId=55) · [Apple 推送网络要求](https://support.apple.com/zh-cn/102266)
 
 ### 大众点评和山姆卡顿排查
 
