@@ -53,14 +53,36 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertEqual(report["变更文件"], ["README.md"])
         self.assertEqual(report["手工精确域名数"], 82)
         self.assertEqual(report["直连域名后缀数"], 15)
-        self.assertEqual(report["精确直连域名数"], 3)
+        self.assertEqual(report["精确直连域名数"], 6)
         self.assertEqual(report["精确直连域名变更"], {"新增": [], "移除": []})
+        network = report["移动端网络选项"]
+        self.assertEqual(set(network), {"bypass-tun", "skip-proxy", "real-ip"})
+        for row in network.values():
+            self.assertEqual(row, {"主机": ["amdc.m.taobao.com", "msgacs.m.taobao.com",
+                                           "wss-cntaobao.dingtalk.com"], "新增": [], "移除": []})
         self.assertEqual(report["HTTPS 主机数"], 23)
         self.assertEqual(report["复写条数"], 29)
         with self.assertRaises(ValueError):
             gate.run(self.base, self.base, False, {})
         with self.assertRaises(ValueError):
             gate.run("main", head, False, {})
+
+    def test_first_transport_release_lists_only_new_exceptions(self):
+        for name in gate.PLUGINS:
+            path = self.repo / name
+            text = path.read_text(encoding="utf-8")
+            path.write_text(text[:text.index("[General]")] + text[text.index("[Rule]"):], encoding="utf-8")
+        previous = self.commit()
+        for name in gate.PLUGINS:
+            shutil.copyfile(ROOT / name, self.repo / name)
+        (self.repo / gate.RECORD).write_text(ENTRY, encoding="utf-8")
+        report = {}
+        gate.run(previous, self.commit(), False, report)
+        for key in ("bypass-tun", "skip-proxy", "real-ip"):
+            row = report["移动端网络选项"][key]
+            self.assertEqual(row["新增"], row["主机"])
+            self.assertEqual(len(row["新增"]), 3)
+            self.assertEqual(row["移除"], [])
 
     def test_runtime_change_requires_new_review(self):
         (self.repo / "sample.js").write_text("// local helper", encoding="utf-8")

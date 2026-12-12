@@ -24,6 +24,12 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2026-12-11 · 淘宝商家会话连接
+
+- 范围：懒人版与轻量版为三个已直连的调度和消息主机追加 `bypass-tun`、`skip-proxy` 和 `real-ip`。三个共享网关仅增加精确直连规则。[主机与依据](COVERAGE.md#淘宝站内消息)
+- 风险：绕过隧道和 HTTP 代理后，这些连接可能跳过其他过滤，服务端会看到直连出口。共享主机上的其他请求也会受到相应设置影响。没有添加通配符、网段、DNS 服务器、证书或新解密主机。
+- 验证：逐项比对两个订阅的网络例外和直连规则，检查误加通配符、共享网关绕行和 DNS 服务器的反例，保留购物、广告回调和其他平台的回归检查。淘宝 10.70.0 商家会话的收发、重连和锁屏通知仍需真机复测。[权限检查](tests/test_privacy.py) · [消息测试](tests/test_shopping_apps.py)
+
 ### 2026-12-10 · 浏览器回归作业时限
 
 - 范围：将 `Plugin checks` 的作业时限从 10 分钟调到 20 分钟，给 WebKit 的系统依赖下载留出时间。 [首次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48095478088/attempts/1) · [再次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48368185860/attempts/1)
