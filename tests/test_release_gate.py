@@ -51,38 +51,58 @@ class ReleaseAuditTests(unittest.TestCase):
         with patch.object(audit_host_update, "snapshot", side_effect=AssertionError("unrelated release fetched source")):
             gate.run(self.base, head, False, report)
         self.assertEqual(report["变更文件"], ["README.md"])
-        self.assertEqual(report["手工精确域名数"], 82)
+        self.assertEqual(report["手工精确域名数"], 80)
         self.assertEqual(report["直连域名后缀数"], 15)
-        self.assertEqual(report["精确直连域名数"], 6)
+        self.assertEqual(report["精确直连域名数"], 0)
         self.assertEqual(report["精确直连域名变更"], {"新增": [], "移除": []})
-        network = report["移动端网络选项"]
-        self.assertEqual(set(network), {"bypass-tun", "skip-proxy", "real-ip"})
-        for row in network.values():
-            self.assertEqual(row, {"主机": ["amdc.m.taobao.com", "msgacs.m.taobao.com",
-                                           "wss-cntaobao.dingtalk.com"], "新增": [], "移除": []})
-        self.assertEqual(report["HTTPS 主机数"], 23)
-        self.assertEqual(report["复写条数"], 29)
+        self.assertEqual(report["移动端网络选项"], {})
+        self.assertEqual(report["HTTPS 主机数"], 22)
+        self.assertEqual(report["复写条数"], 28)
         with self.assertRaises(ValueError):
             gate.run(self.base, self.base, False, {})
         with self.assertRaises(ValueError):
             gate.run("main", head, False, {})
 
-    def test_first_transport_release_lists_only_new_exceptions(self):
+    def test_taobao_rollback_lists_only_removed_exceptions_and_interceptions(self):
+        # Build a legacy base to test the old-to-new transition, including removed keys.
+        transport = ["amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com"]
+        options = ("bypass-tun", "skip-proxy", "real-ip")
+        direct = transport + ["acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com"]
+        blocked = ["ef-dongfeng.tanx.com", "opehs.tanx.com"]
+        legacy = "\n".join([
+            "[General]",
+            *(f"{key} = {','.join(transport)}" for key in options),
+            "[Rule]",
+            *(f"DOMAIN,{host},DIRECT" for host in direct),
+            *(f"DOMAIN,{host},REJECT" for host in blocked),
+        ])
         for name in gate.PLUGINS:
             path = self.repo / name
-            text = path.read_text(encoding="utf-8")
-            path.write_text(text[:text.index("[General]")] + text[text.index("[Rule]"):], encoding="utf-8")
+            # Preserve the managed block byte-for-byte even on a Windows checkout.
+            text = path.read_bytes().decode("utf-8")
+            newline = "\r\n" if "\r\n" in text else "\n"
+            text = text.replace("[Rule]", legacy.replace("\n", newline), 1)
+            if name == "iPad-AdSuite.lpx":
+                callback = r"request if ${url} ~= /^https:\/\/ifs\.tanx\.com\/display_ifs\?/ then reject(404)"
+                text = text.replace("[Rewrite]", "[Rewrite]" + newline + callback, 1)
+                text = text.replace("hostname =", "hostname = ifs.tanx.com,", 1)
+            path.write_bytes(text.encode("utf-8"))
         previous = self.commit()
         for name in gate.PLUGINS:
             shutil.copyfile(ROOT / name, self.repo / name)
         (self.repo / gate.RECORD).write_text(ENTRY, encoding="utf-8")
         report = {}
-        gate.run(previous, self.commit(), False, report)
-        for key in ("bypass-tun", "skip-proxy", "real-ip"):
-            row = report["移动端网络选项"][key]
-            self.assertEqual(row["新增"], row["主机"])
-            self.assertEqual(len(row["新增"]), 3)
-            self.assertEqual(row["移除"], [])
+        with patch.object(audit_host_update, "snapshot", side_effect=AssertionError("unexpected upstream fetch")):
+            gate.run(previous, self.commit(), False, report)
+        self.assertEqual(report["移动端网络选项"], {
+            key: {"主机": [], "新增": [], "移除": transport} for key in options
+        })
+        self.assertEqual(report["精确直连域名变更"], {"新增": [], "移除": sorted(direct)})
+        self.assertEqual(report["直连域名后缀变更"], {"新增": [], "移除": []})
+        self.assertEqual(report["精确域名变更"], {"新增": [], "移除": blocked})
+        self.assertEqual(report["HTTPS 主机变更"], {"新增": [], "移除": ["ifs.tanx.com"]})
+        self.assertEqual((report["复写新增行数"], report["复写移除行数"]), (0, 1))
+        self.assertEqual(report["专项审计记录"], gate.RECORD)
 
     def test_runtime_change_requires_new_review(self):
         (self.repo / "sample.js").write_text("// local helper", encoding="utf-8")

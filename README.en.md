@@ -14,6 +14,8 @@ Open the install link in Safari and confirm the import in Loon, or paste the sub
 
 If you already subscribe to Suite, refresh your existing subscription. If you used another ad-blocking plugin from this project, disable its entry after enabling the all-in-one plugin to avoid duplicate rules.
 
+Both Lite and Suite now leave Taobao messaging to your existing Loon settings. If you can’t send a message, refresh your subscription, reconnect Loon and restart Taobao. Sending and receiving still need testing on a device. [Taobao troubleshooting in Chinese](COVERAGE.md#淘宝消息排查)
+
 ## Ads embedded in apps
 
 To filter certain ads in WeChat articles, use Loon 3.5.1 (build 978) or later. Enable rewrites and HTTPS decryption for the listed hosts, then trust your own Loon certificate on the device. Other requests to those hosts may also be decrypted. TLS handshakes and response processing add overhead. [Loon’s HTTPS decryption guide](https://nsloon.app/docs/MitM/)

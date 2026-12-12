@@ -1,6 +1,6 @@
 # 常用 App 去广告的覆盖范围
 
-iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主机名拦截 82 个固定广告主机和 5 个上游同步主机，合计 87 个。两版另有 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 29 条原生复写，并列出 23 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
+iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 80 个固定广告主机和 5 个上游同步主机，合计 85 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
 
 按 App 查看正常业务入口、保留的规则和实机验证边界，请参阅[连接兼容性复核](COMPATIBILITY.md)。
 
@@ -40,7 +40,6 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主�
 | 场景 | 拦截范围与证据 |
 | --- | --- |
 | 1RTB 广告 SDK | sdk.1rtb.net 和 zlsdk.1rtb.net。PICOOC 的公开 iOS 记录和山东校园规则都指向 /sdk/req_ad。匿名探测两者均返回 204。[PICOOC 开屏记录](https://ntnas.top/archives/52/) · [山东校园请求记录](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partS/ShanDongXiaoYuan.lpx#L22-L25) |
-| 阿里妈妈 Tanx SDK | opehs.tanx.com。官方 iOS SDK 发布包包含该主机，终端记录中见到 /japi 请求。同一 SDK 提供激励广告，使用这些广告领权益时可能受影响。[官方 iOS SDK](https://github.com/Alimama-TanxSDK/TanxSDK/tree/9f26282f362c32c15f3652072db01b18bf39563e) · [激励场景](https://cocoapods.org/pods/TanxSDK) · [终端记录](https://cn.v2ex.com/t/970893#reply10) |
 | 猫眼电影小程序 | ad.maoyan.com 的独立弹窗及横幅广告。该主机的 /api/position/detail 匿名返回 HTTP 200 与广告位参数错误。电影海报和业务请求使用各自入口。[广告位接口](https://ad.maoyan.com/api/position/detail) · [早期请求记录](https://t.me/Aa28413761/851) |
 | 小红书 | ads-img-al.xhscdn.com 的广告图片，补充此前已列入的图片和视频广告主机。[客户端报告](https://github.com/AdguardTeam/AdguardFilters/issues/207497) · [iOS 对照记录](https://www.v2ex.com/t/1151745) |
 
@@ -49,26 +48,25 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。插件按完整主�
 | 场景 | 拦截范围 | 正常功能与证据边界 |
 | --- | --- | --- |
 | 穿山甲广告 SDK | 轻量版和懒人版均拦截 `log-api.pangolin-sdk-toutiao.com`、`log-api.pangolin-sdk-toutiao-b.com` 两个日志主机，无需证书。 | 使用穿山甲的 App 访问这两个主机时生效。抖音主 App 的推荐、直播和视频播放走各自接口，当前版本使用哪些原生广告监测接口仍待实机确认。[穿山甲日志主机清单](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/3b96f6337ee05400d5be302f7e9bdd5188839b82/Filters/AWAvenue-Ads-Rule-Loon.module#L549-L550) |
-| 淘宝手机网页版首页 | 懒人版针对轮播广告展示时发往 `ifs.tanx.com/display_ifs` 的指定 JSONP GET，在本机返回 HTTP 404。 | 官网脚本的两条轮播样例分开提供曝光地址和点击目标。曝光回调函数为空，脚本会在发起请求约 60 秒后清理未完成的回调。点按后使用的 `click.mz.simba.taobao.com/necpm`、商品详情、领券和下单均继续转发。淘宝原生 App 的同类曝光覆盖仍待确认。[淘宝首页脚本 3.3.45](https://g.alicdn.com/dinamic/h5-tb-home/3.3.45/index.min.js) |
 | 京东广告曝光像素 | 懒人版匹配 `im-x.jd.com/dsp/np` 上依次含 `log` 和 `v=404` 的 GET，在本机返回 1×1 GIF。 | 公开商品搜索样例中的 3 个曝光地址全部命中。与它们成对出现的 3 个 `ccc-x.jd.com/dsp/nc` 点击地址均放行。京东商品、领券和结算请求仍走原路径。[曝光及点击样例](https://github.com/justoneapi-official/justoneapi-python/blob/fe5fb527f8b1b791635957d24280290155601a4c/docs/api-examples/getApiJdSearchItemListV2.json#L2662-L2663) · [网页请求记录，第 125 页](https://internet.hactcm.edu.cn/fileservice/network/file/2024/2/26/133534299256773962.pdf#page=125) |
 | 拼多多广告联盟 | 懒人版仅在 GET 访问 `t-dsp.pinduoduo.com/dspcb/i/mrk_union` 且浏览器随请求发送 `Sec-Fetch-Dest: image` 时，在本机返回 1×1 GIF。 | 路径来自快递 100 适配。页面跳转、普通 fetch 和未携带图片标记的原生请求均放行。拼多多主 App 是否通过网页图片调用这个回调仍待确认，商品视频、订单和支付有独立的放行用例。[快递 100 适配](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuaiDi100.lpx#L154-L158) · [AdGuard 维护者跟帖](https://github.com/AdguardTeam/AdguardFilters/issues/225770#issuecomment-4045419446) |
 
-三条购物回调规则均在发出请求前匹配，其他方法及相邻业务路径继续转发。使用懒人版并启用 HTTPS 解密后，这三个具名主机的其他流量也可能在设备上解密。本次已离线检查公开样例和合成请求。两台设备上当前版本的广告命中、播放体验、下单流程和网速尚未实测。
+京东和拼多多的两条购物回调规则均在发出请求前匹配，其他方法及相邻业务路径继续转发。使用懒人版并启用 HTTPS 解密后，这两个回调主机的其他流量也可能在设备上解密。本次已离线检查公开样例和合成请求。两台设备上当前版本的广告命中、播放体验、下单流程和网速尚未实测。
 
 ## 淘宝站内消息
 
-懒人版和轻量版对下列两组主机分别处理，不使用淘宝或钉钉的域名通配符。
+收到淘宝无法发送消息的反馈后，轻量版和懒人版都撤下了以下六条精确直连规则，也不再向 Loon 追加 `bypass-tun`、`skip-proxy` 或 `real-ip`。这些连接交回你原有的配置处理。主配置和其他插件中的规则仍可能生效。[刷新与排查](#淘宝消息排查)
 
-| 用途 | 完整主机名 | 处理方式 |
+| 用途 | 完整主机名 | 已撤下的设置 |
 | --- | --- | --- |
-| 网络调度、消息候选主机、旺旺连接 | `amdc.m.taobao.com`、`msgacs.m.taobao.com`、`wss-cntaobao.dingtalk.com` | 返回真实 IP，绕过 TUN 和 HTTP 代理，保留精确直连规则。 |
-| 共享 MTOP 网关及网页会话登录 | `acs.m.taobao.com`、`guide-acs.m.taobao.com`、`h5api.m.taobao.com` | 仅设精确直连。其他业务使用同一主机时也受此分流影响。 |
+| 网络调度、消息候选主机、旺旺连接 | `amdc.m.taobao.com`、`msgacs.m.taobao.com`、`wss-cntaobao.dingtalk.com` | 真实 IP、绕过隧道与 HTTP 代理、精确直连。 |
+| 共享 MTOP 网关及网页会话登录 | `acs.m.taobao.com`、`guide-acs.m.taobao.com`、`h5api.m.taobao.com` | 精确直连。 |
 
 淘宝的[旺旺网页入口](https://market.m.taobao.com/app/im/chat/index.html)及[聊天脚本](https://g.alicdn.com/im/chat-core/0.0.59/js/index.js)包含登录令牌接口和生产 WebSocket 主机。公开的[网关误拦记录](https://github.com/badmojr/1Hosts/issues/2851)涉及物流。网页实现、DNS 别名和接口可达性都不能证明当前 iOS 客户端的实际收发路径。
 
-Loon 会把插件的三个网络选项追加到主配置。绕过的连接可能不再出现在 Loon 的请求记录中，也可能跳过其他过滤。插件未更换 DNS 服务器，未添加解密主机，未设置固定 IP。应用自行解析、复用旧连接或直接连接 IP 时，域名例外可能无法生效。[插件合并说明](https://nsloon.app/docs/Plugin/) · [网络设置](https://nsloon.app/docs/General/)
+两版还撤下了 `opehs.tanx.com` 和 `ef-dongfeng.tanx.com` 的精确域名拦截。懒人版不再为 `ifs.tanx.com` 启用 HTTPS 解密，也不再对 `/display_ifs` 的指定曝光请求返回 404。相关广告或监测请求可能恢复。现有证据无法确定哪条规则与消息故障有关。[旧版规则来源](SOURCES.md#淘宝与-tanx-已撤下的规则) · [插件合并说明](https://nsloon.app/docs/Plugin/) · [网络设置](https://nsloon.app/docs/General/)
 
-主配置中的本地分流优先于插件分流。淘宝 10.70.0 的实际收发仍待真机复测。[淘宝移动端调度研究](https://opendl.ifip-tc6.org/db/conf/networking/networking2023/1570888373.pdf) · [AMDC 拦截反馈](https://github.com/Loyalsoldier/clash-rules/issues/392) · [消息主机 DNS 记录](https://github.com/pymumu/smartdns/issues/2385) · [淘宝私信实现](https://github.com/cv-cat/catbus/blob/0e4418467abbb5e6318d3adea67141058bdb665a/docs/upstream-map.md#L72) · [Loon 规则顺序](https://nsloon.app/docs/Rule/)
+淘宝 10.70.0 的消息收发仍待真机复测。[淘宝移动端调度研究](https://opendl.ifip-tc6.org/db/conf/networking/networking2023/1570888373.pdf) · [AMDC 拦截反馈](https://github.com/Loyalsoldier/clash-rules/issues/392) · [消息主机 DNS 记录](https://github.com/pymumu/smartdns/issues/2385) · [淘宝私信实现](https://github.com/cv-cat/catbus/blob/0e4418467abbb5e6318d3adea67141058bdb665a/docs/upstream-map.md#L72) · [Loon 规则顺序](https://nsloon.app/docs/Rule/)
 
 ## 抖音主 App
 
@@ -97,7 +95,7 @@ Loon 会把插件的三个网络选项追加到主配置。绕过的连接可能
 | App | 已实现的规则 | 适用条件与保留内容 |
 | --- | --- | --- |
 | 京东 | 京媒广告域名、竞价专用路径和网页展示像素。 | api.m.jd.com 同时提供原生购物和登录关联令牌。已撤下依赖该网关的旧版明文开屏与首页规则。[京东开发文档](https://opendoc.jd.com/shop/newisv/docs/documents/questionAndAnswer#问题15) · [竞价接口](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/jd_splash_ad_block.plugin#L19-L25) |
-| 淘宝 | 手机网页版首页的指定轮播曝光回调 | 淘宝与菜鸟共用的 MTOP 网关保留原始 HTTPS 连接。淘宝 App 这处开屏广告可能再次显示。[消息排查](#淘宝消息排查) |
+| 淘宝 | 消息、调度和共享 MTOP 网关沿用原有分流。 | 懒人版已撤下手机网页版首页的轮播曝光规则及该主机的解密。淘宝开屏广告可能显示。[变更范围](#淘宝站内消息) · [消息排查](#淘宝消息排查) |
 | 菜鸟 | 淘宝与菜鸟共用的 MTOP 网关保留原始 HTTPS 连接 | 原先针对该网关的菜鸟广告过滤已撤下。[菜鸟 App 网关记录](https://github.com/UserC23/cainiao-ads-loon/blob/e6aac018f1a61df72b51a290a4beb99993692b77/CHANGELOG.md#L24-L27) |
 | 拼多多 | 首页及刷新接口中标为 `ad_module` 的模块，以及已知混合搜索页的付费商品卡。 | 首页只按明确的模块名过滤。个人中心的取货通知与优惠横幅整块保留。订单、支付、优惠券、聊天和普通商品推荐有保留用例。两台开屏接口保留服务端原始响应，api.yangkeduo.com 也退出解密。本次验证用的是离线样本。[开屏配置](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partP/Pinduoduo.lpx#L11-L14) · [首页字段](https://github.com/ishowshu/qx/blob/3ad7bec45ec25cd41edfbae70db3869106e01890/script/pdd.js#L30-L46) · [刷新路径](https://github.com/ZenmoFeiShi/Qx/blob/5df3cafc468419e7b58b0f4a1b75df0786ab1c67/Pinduoduo.snippet#L24) |
 | 快递 100 等接入拼多多广告联盟的 App | 拦截 `video-dsp.pddpic.com` 的推广视频素材。公开路径记录来自快递 100，规则按完整域名生效。 | 运单接口、商品图片和普通视频域名不在本条规则中。[素材路径](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuaiDi100.lpx#L154-L158) · [独立域名记录](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L341) |
@@ -112,7 +110,11 @@ Loon 会把插件的三个网络选项追加到主配置。绕过的连接可能
 
 ### 淘宝消息排查
 
-在 Loon 的「配置 → 插件」刷新原订阅，重新连接 Loon，再彻底退出并打开淘宝。用同一网络测试商家会话的文字发送、前台接收和重新进入后的消息同步。锁屏通知单独测试。若仍异常，保持 Loon 开启，仅临时停用本插件对比，再恢复原开关。排查只需失败时间、主机名和命中策略，请保留聊天内容、令牌和完整请求地址的隐私。[淘宝开放平台消息说明](https://developer.alibaba.com/docs/doc.htm?articleId=103423&docType=1&treeId=55) · [Apple 推送网络要求](https://support.apple.com/zh-cn/102266)
+1. 在 Loon 的「配置 → 插件」刷新原订阅，重新连接 Loon，再彻底退出并打开淘宝。无需更换节点或重新导入配置。
+2. 在同一网络下，分别测试商家会话的文字发送、前台接收和重新进入后的消息同步。锁屏通知请单独测试。
+3. 若仍异常，保持 Loon 开启，仅临时停用本插件对比，再恢复原开关。排查时只需记录失败时间、主机名和命中策略。请勿分享聊天内容、令牌或完整请求地址。
+
+[淘宝开放平台消息说明](https://developer.alibaba.com/docs/doc.htm?articleId=103423&docType=1&treeId=55) · [Apple 推送网络要求](https://support.apple.com/zh-cn/102266)
 
 ### 大众点评和山姆卡顿排查
 
@@ -182,7 +184,7 @@ Loon 会把插件的三个网络选项追加到主配置。绕过的连接可能
 | 酷安 | 在 `api.coolapk.com/v6/main/dataList`、`/v6/main/indexV8` 成功返回的 `data` 数组中，只移除 `entityTemplate="sponsorCard"` 的赞助卡。 | 普通动态、带商品的内容及带“红包”等字样的卡片可正常保留。页面仍可能展示未带该标记的推广。[赞助卡字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/coolapk.js#L28-L44) |
 | 网易云音乐、QQ 音乐 | 网易云开屏图片及视频广告素材，QQ 音乐广告投送及素材 | 播放与普通封面 CDN 不在域名拦截中。[网易云](https://github.com/zbsdsb/loon-adblock-plugins/blob/890f64953efc870d4ca6cc5ec19b048c88ec73bb/NeteaseCloudMusic_ads_v2.lpx#L8-L12) · [QQ 音乐](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/qqmusic_splash_ad_block.plugin#L14-L20) |
 | 腾讯视频、优酷 | 腾讯广点通广告素材主机、优酷广告交易主机。 | 这些域名覆盖部分外部广告请求。与正片合流的广告和口播仍可能播放。[腾讯视频](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/tencentvideo_splash_ad_block.plugin#L13-L19) · [优酷](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/youku_splash_ad_block.plugin#L18-L24) |
-| 爱奇艺 | 外部 Tanx 广告主机；首页与搜索结果中有明确广告标记的卡片；官网频道页已识别的焦点图和内容卡视频广告位。 | 卡片和广告位使用本机响应过滤，需对 `cards.iqiyi.com` 和 `t7z.cupid.iqiyi.com` 开启 HTTPS 解密。当前证据限于已知接口和两个展示位，未验证能跳过播放器的片头、片中广告或视频内口播。[卡片字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/cnftp.js#L146-L156) · [搜索字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/cnftp.js#L223-L241) · [接口路径](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partA/iQIYI.lpx) · [爱奇艺官网频道资源](https://www.iqiyi.com/static/js/channel_afbe97b7.56f893f6.js) |
+| 爱奇艺 | 首页与搜索结果中有明确广告标记的卡片；官网频道页已识别的焦点图和内容卡视频广告位。 | 已撤下 `ef-dongfeng.tanx.com` 的域名拦截。卡片和广告位使用本机响应过滤，需对 `cards.iqiyi.com` 和 `t7z.cupid.iqiyi.com` 开启 HTTPS 解密。当前证据限于已知接口和两个展示位，未验证能跳过播放器的片头、片中广告或视频内口播。[卡片字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/cnftp.js#L146-L156) · [搜索字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/cnftp.js#L223-L241) · [接口路径](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partA/iQIYI.lpx) · [爱奇艺官网频道资源](https://www.iqiyi.com/static/js/channel_afbe97b7.56f893f6.js) |
 
 懒人版还涵盖百度、字节穿山甲、快手、Google 和 WPS 等已知广告主机。域名规则、原生复写和完整解密主机名可查看[插件原文](iPad-AdSuite.lpx)。
 

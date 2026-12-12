@@ -24,7 +24,7 @@ GitHub 每天北京时间 11:27 排期比对本页和覆盖说明（COVERAGE.md�
 | 抖音 · 合并 | 从 Choler 的旧版实现核对推荐流广告标记，从 Belcheck 的旧版 iOS 静态分析核对候选开屏路径。本站仅处理同时包含可识别非广告作品或直播的成功 JSON。当前客户端的实际命中仍待验证。[Choler 字段示例](https://github.com/Choler/Surge/blob/3d9d3ed61676cd0e3f309156e47e60f509ae612a/Script/douyin.js#L27-L43) · [Belcheck 分析](https://github.com/belcheckyoung/Belcheck-QX-AdBlock/blob/12a4f9a5d21dd7efbf35b6b4d0e7e28889d6d24c/Docs/DouyinAdClean.md#L25-L65) · [抖音测试边界](COVERAGE.md#抖音主-app) |
 | 小红书、知乎、微博、酷安等内容 App · 合并 | 逐个核对首页广告卡、微博广告标记及酷安赞助卡，只从指定数组移除匹配项。腾讯视频和优酷的规则针对特定广告主机。爱奇艺另按首页、搜索卡片的广告标记以及官方频道资源记录的展示位过滤。视频口播和与正片合流的广告仍可能播放。[知乎广告卡](https://github.com/app2smile/rules/blob/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js#L33-L69) · [微博字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/weibo/weibo_main.js#L140-L155) · [其他内容 App 的来源](COVERAGE.md#内容和影音) |
 
-1RTB、Tanx、猫眼小程序及小红书广告主机的依据包括官方 iOS SDK、公开请求记录和当时的 DNS 解析。[独立投放主机](COVERAGE.md#独立投放主机补漏)
+1RTB、猫眼小程序和小红书广告主机的依据包括公开请求记录和当时的 DNS 解析。[独立投放主机](COVERAGE.md#独立投放主机补漏)
 
 旧版 B 站三条复写的样本继续用于比对上游变更，分别记录首页卡片和混排横幅、竖屏推广标记、开屏素材。对应广告目前可能显示。[首页卡片](https://github.com/Biliverse/ADBlock/blob/b0051916843f269d4b377aaf177f0d9e7b12e393/src/process/Response.mjs#L122-L179) · [竖屏样本](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146) · [开屏样本](https://github.com/realysy/bili-apis/blob/3802052be89effc3bbd27574037942310a23672d/docs/APP_widget/splash.md#L321-L351)
 
@@ -46,9 +46,17 @@ QQ 空间的范围来自维护者的抓包记录，曝光及 SDK 上报主机另
 
 穿山甲采用 AWAvenue 列出的两个完整日志主机。该项目的用户也在趣智校园及其支付宝小程序的广告清单里记录了这两个主机。[穿山甲主机](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/3b96f6337ee05400d5be302f7e9bdd5188839b82/Filters/AWAvenue-Ads-Rule-Loon.module#L549-L550) · [用户提交的广告主机记录](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/issues/193)
 
-淘宝手机网页首页脚本 3.3.45 含两条轮播广告样例。`apearAD` 在展示时读取 `args.ifs`，其 JSONP 帮助函数追加回调名。主动点按使用另一个字段 `targetUrl`。复核该文件时 SHA-256 为 `8339e20400dea06004b67ce15ddb0b243096f917404e56c6723b1f43e211620a`。京东的公开搜索样例也分别列出曝光和点击地址，网页请求记录显示 `np` 由图片加载发起。Loon 的 `reject_img(200)` 会在本机返回 1×1 GIF。[淘宝首页脚本](https://g.alicdn.com/dinamic/h5-tb-home/3.3.45/index.min.js) · [京东曝光与点击样例](https://github.com/justoneapi-official/justoneapi-python/blob/fe5fb527f8b1b791635957d24280290155601a4c/docs/api-examples/getApiJdSearchItemListV2.json#L4360-L4361) · [浏览器网络记录，第 125 页](https://internet.hactcm.edu.cn/fileservice/network/file/2024/2/26/133534299256773962.pdf#page=125) · [Loon 原生动作](https://nsloon.app/docs/Rewrite/rewrite_v2/)
+京东的公开搜索样例分别列出曝光和点击地址，网页请求记录显示 `np` 由图片加载发起。Loon 的 `reject_img(200)` 会在本机返回 1×1 GIF。[京东曝光与点击样例](https://github.com/justoneapi-official/justoneapi-python/blob/fe5fb527f8b1b791635957d24280290155601a4c/docs/api-examples/getApiJdSearchItemListV2.json#L4360-L4361) · [浏览器网络记录，第 125 页](https://internet.hactcm.edu.cn/fileservice/network/file/2024/2/26/133534299256773962.pdf#page=125) · [Loon 原生动作](https://nsloon.app/docs/Rewrite/rewrite_v2/)
 
 拼多多联盟的端点取自快递 100 适配，AdGuard 维护者另记录了该广告主机。本项目只取这条回调路径，并要求浏览器发送图片请求标记，以保留同一地址上的导航和其他用途。GitHub 文件使用固定提交，每日参与来源比对。官网脚本、课堂抓包和讨论跟帖在改动相应规则时复核。[联盟回调路径](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuaiDi100.lpx#L154-L158) · [维护者跟帖](https://github.com/AdguardTeam/AdguardFilters/issues/225770#issuecomment-4045419446) · [逐项覆盖](COVERAGE.md#短视频和购物广告监测)
+
+### 淘宝与 Tanx 已撤下的规则
+
+此前两版对淘宝消息、调度和共享网关指定直连，并为其中三个主机追加网络例外。收到发送失败的反馈后，已撤下这些设置，让用户原有的 Loon 配置决定分流。公开的旺旺网页代码和 DNS 记录无法确定当前 iOS 客户端的收发路径或故障原因。[主机与资料](COVERAGE.md#淘宝站内消息) · [消息排查](COVERAGE.md#淘宝消息排查)
+
+旧版拦截的 `opehs.tanx.com` 出现在阿里妈妈官方 iOS SDK 发布包和终端的 `/japi` 请求记录中。轻量版和懒人版均已撤下该主机和 `ef-dongfeng.tanx.com` 的拦截。[官方 iOS SDK](https://github.com/Alimama-TanxSDK/TanxSDK/tree/9f26282f362c32c15f3652072db01b18bf39563e) · [激励场景](https://cocoapods.org/pods/TanxSDK) · [终端记录](https://cn.v2ex.com/t/970893#reply10)
+
+淘宝手机网页首页脚本 3.3.45 含两条轮播广告样例。`apearAD` 在展示时读取 `args.ifs`，其 JSONP 帮助函数追加回调名。主动点按使用另一个字段 `targetUrl`。复核该文件时 SHA-256 为 `8339e20400dea06004b67ce15ddb0b243096f917404e56c6723b1f43e211620a`。懒人版已撤下 `ifs.tanx.com/display_ifs` 的曝光复写和该主机的 HTTPS 解密。[淘宝首页脚本](https://g.alicdn.com/dinamic/h5-tb-home/3.3.45/index.min.js)
 
 ## Safari 网页助手
 

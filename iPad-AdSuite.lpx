@@ -1,14 +1,8 @@
 #!name = 常用 App 去广告（懒人版）
-#!desc = iPhone 和 iPad 共用。大疆服务和淘宝指定接口直连，淘宝消息及调度主机绕过隧道。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
+#!desc = iPhone 和 iPad 共用。保留大疆直连，淘宝消息和登录沿用原配置。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
-#!date = 2026-12-11
-
-[General]
-# 仅针对淘宝消息与调度，保留共享购物网关的正常代理处理。
-bypass-tun = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-skip-proxy = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-real-ip = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
+#!date = 2026-12-12
 
 [Rule]
 # 大疆服务直连
@@ -27,15 +21,6 @@ DOMAIN-SUFFIX,djivideos.com,DIRECT
 DOMAIN-SUFFIX,robomaster.com,DIRECT
 DOMAIN-SUFFIX,romo.tech,DIRECT
 DOMAIN-SUFFIX,skypixel.com,DIRECT
-
-# 淘宝站内消息和网络调度
-DOMAIN,amdc.m.taobao.com,DIRECT
-DOMAIN,msgacs.m.taobao.com,DIRECT
-DOMAIN,wss-cntaobao.dingtalk.com,DIRECT
-# 淘宝共享网关仅指定直连
-DOMAIN,acs.m.taobao.com,DIRECT
-DOMAIN,guide-acs.m.taobao.com,DIRECT
-DOMAIN,h5api.m.taobao.com,DIRECT
 
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT
@@ -107,10 +92,9 @@ DOMAIN,adsmind.apdcdn.tc.qq.com,REJECT
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,tmead.y.qq.com,REJECT
 
-# 广告投放 SDK · 1RTB 和阿里妈妈
+# 广告投放 SDK · 1RTB
 DOMAIN,sdk.1rtb.net,REJECT
 DOMAIN,zlsdk.1rtb.net,REJECT
-DOMAIN,opehs.tanx.com,REJECT
 
 # 穿山甲广告 SDK · 专用日志主机
 DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT
@@ -165,9 +149,6 @@ DOMAIN,adsmind.gdtimg.com,REJECT
 DOMAIN,adx-open-service.youku.com,REJECT
 DOMAIN,yk-ssp.ad.youku.com,REJECT
 
-# 爱奇艺
-DOMAIN,ef-dongfeng.tanx.com,REJECT
-
 # 微博
 DOMAIN,bootpreload.uve.weibo.com,REJECT
 DOMAIN,adimg.uve.weibo.com,REJECT
@@ -212,9 +193,6 @@ request if ${url} ~= /^https:\/\/im-x\.jd\.com\/dsp\/np\?log=[A-Za-z0-9_-]+&v=40
 
 # 京东竞价广告（仅 bdsp-x 的 /adx/ 路径）
 request if ${url} ~= /^https:\/\/bdsp-x\.jd\.com\/adx\// then reject(404)
-
-# 淘宝移动首页 · 轮播广告的 JSONP 展示回调
-request if ${url} ~= /^https:\/\/ifs\.tanx\.com\/display_ifs\?i=(?:[A-Za-z0-9._+-]|%[0-9A-Fa-f]{2})+&p=(?:[A-Za-z0-9]|%2[BbFf]){34}%3[Dd]%3[Dd]&callback=__jp(?:0|[1-9][0-9]*)$/ && ${request.method} == "GET" then reject(404)
 
 # 抖音 · 推荐流中带明确广告标记的视频
 response if ${url} ~= /^https:\/\/(?:api3-(?:core|normal)-c|api)\.amemv\.com\/aweme\/v[12]\/feed\/?(?!\?(?:[^&#]*&)*(?:aweme_ids?(?:[=&#]|$)|[^=&#]*%))(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`def usable_id: (type == "string" or type == "number") and (tostring | test("^[1-9][0-9]*\\z")); def ad_item: type == "object" and (.is_ads == true or .is_ads == 1); def content_item: type == "object" and ((.aweme_id | usable_id) or (.room_id | usable_id) or (.live_room | type == "object" and ((.id | usable_id) or (.id_str | usable_id)))); if type == "object" and .status_code == 0 and ((has("error_code") | not) or .error_code == 0) and ((has("success") | not) or .success == true) and .systemError != true and .error == null and (.aweme_list | type) == "array" and (.aweme_list | length) > 1 and any(.aweme_list[]; ad_item) and any(.aweme_list[]; (ad_item | not) and content_item) then .aweme_list |= map(select(ad_item | not)) else . end`)
@@ -280,4 +258,4 @@ response if ${url} ~= /^https:\/\/(?:edith|rec)\.xiaohongshu\.com\/api\/sns\/v[0
 response if ${url} ~= /^https:\/\/api\.zhihu\.com\/topstory\/recommend\/?(?:\?|$)/ && ${response.status} == 200 && ${response.header['Content-Type']} ~= /^application\/json\s*(?:;|$)/i then response.json.jq(`if type == "object" and .error == null and ((has("code") | not) or .code == 0) and ((has("success") | not) or .success == true) and (.data | type) == "array" then .data |= map(select(if type == "object" then .type != "feed_advert" else true end)) else . end`)
 
 [MitM]
-hostname = mp.weixin.qq.com, bdsp-x.jd.com, im-x.jd.com, ifs.tanx.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api.amemv.com, api.weibo.cn, api.coolapk.com, mop.meituan.com, wmapi.meituan.com, rms.meituan.com, t-dsp.pinduoduo.com, api.pinduoduo.com, amap-aos-info-nogw.amap.com, edith.xiaohongshu.com, rec.xiaohongshu.com, api.zhihu.com, cards.iqiyi.com, t7z.cupid.iqiyi.com, cdn-xyk-app.bankofbeijing.com.cn, api-ios.zhipin.com, homefront.qunar.com
+hostname = mp.weixin.qq.com, bdsp-x.jd.com, im-x.jd.com, api3-core-c.amemv.com, api3-normal-c.amemv.com, api.amemv.com, api.weibo.cn, api.coolapk.com, mop.meituan.com, wmapi.meituan.com, rms.meituan.com, t-dsp.pinduoduo.com, api.pinduoduo.com, amap-aos-info-nogw.amap.com, edith.xiaohongshu.com, rec.xiaohongshu.com, api.zhihu.com, cards.iqiyi.com, t7z.cupid.iqiyi.com, cdn-xyk-app.bankofbeijing.com.cn, api-ios.zhipin.com, homefront.qunar.com

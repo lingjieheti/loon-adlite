@@ -16,11 +16,12 @@ class AdResources(unittest.TestCase):
             self.assertTrue(blocked.isdisjoint(keep | {"www." + host for host in ad_hosts}))
 
     def test_dedicated_creative_and_sdk_hosts_leave_business_traffic_available(self):
-        adverts = {"ad.maoyan.com", "ads-img-al.xhscdn.com", "sdk.1rtb.net", "zlsdk.1rtb.net", "opehs.tanx.com"}
+        adverts = {"ad.maoyan.com", "ads-img-al.xhscdn.com", "sdk.1rtb.net", "zlsdk.1rtb.net"}
+        untouched = {"tanx.com", "opehs.tanx.com", "ef-dongfeng.tanx.com", "ifs.tanx.com"}
         business = {
             "www.maoyan.com", "api.maoyan.com", "wx.maoyan.com", "p0.pipi.cn",
             "edith.xiaohongshu.com", "sns-webpic-qc.xhscdn.com", "ci.xiaohongshu.com",
-            "www.1rtb.net", "1rtb.net", "1rtb.com", "ssp-svr.1rtb.com", "tanx.com",
+            "www.1rtb.net", "1rtb.net", "1rtb.com", "ssp-svr.1rtb.com",
             "api.m.jd.com", "janapi.jd.com", "m.360buyimg.com", "guide-acs.m.taobao.com",
             "acs.m.taobao.com", "msgacs.m.taobao.com", "acs.m.goofish.com", "api.yangkeduo.com",
             "p0.meituan.net", "img.meituan.net", "m5.amap.com", "tiebac.baidu.com",
@@ -32,8 +33,8 @@ class AdResources(unittest.TestCase):
                     for host in line.partition("=")[2].split(",")}
             with self.subTest(plugin=name):
                 self.assertTrue(adverts <= blocked)
-                self.assertTrue(blocked.isdisjoint(business | {host + ".example.org" for host in adverts}))
-                self.assertTrue(mitm.isdisjoint(adverts))
+                self.assertTrue(blocked.isdisjoint(business | untouched | {host + ".example.org" for host in adverts}))
+                self.assertTrue(mitm.isdisjoint(adverts | untouched))
 
     def test_bank_images_only_and_no_sensitive_gateways(self):
         suite = shared.read_sections(shared.ROOT / "iPad-AdSuite.lpx")
