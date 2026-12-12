@@ -51,7 +51,7 @@ class ReleaseAuditTests(unittest.TestCase):
         with patch.object(audit_host_update, "snapshot", side_effect=AssertionError("unrelated release fetched source")):
             gate.run(self.base, head, False, report)
         self.assertEqual(report["变更文件"], ["README.md"])
-        self.assertEqual(report["手工精确域名数"], 80)
+        self.assertEqual(report["手工精确域名数"], 95)
         self.assertEqual(report["直连域名后缀数"], 15)
         self.assertEqual(report["精确直连域名数"], 0)
         self.assertEqual(report["精确直连域名变更"], {"新增": [], "移除": []})

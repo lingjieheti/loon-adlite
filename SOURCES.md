@@ -6,6 +6,15 @@ GitHub Actions 每天北京时间 12:17 排期检查京东、腾讯和优酷的�
 
 GitHub 每天北京时间 11:27 排期比对本页和覆盖说明（COVERAGE.md）引用的固定版本 GitHub 文件。报告列出已变化、已移除和未能核对的文件，供维护者逐项复核。官网、Gist 等其他来源随功能更新人工核对。维护时先对照许可、设备权限和相关测试，再将选中的改动合入发布分支。[查看历次比对](https://github.com/lingjieheti/loon-adlite/actions/workflows/review-upstreams.yml)
 
+## 基础去广告的筛选依据
+
+2026-12-12 参考 [TG-Twilight / 秋风 Only.Ads 1.7.9](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list)（[GPLv3](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/LICENSE)），逐项比对完整主机名，按本项目的 [15 个新增主机](COVERAGE.md#基础去广告)编写本地精确规则。插件不下载上游表，也不随该表变更自动扩充。下列资料用于核对用途。
+
+- 小红书的两处开屏素材见[秋风提交说明](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/commit/a5af99ea6ed76facd752428cd684dad1f12e21bf)、[素材来源记录](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/assets/README_Update.md#L779)、[小红书分组](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L781-L787)和[用户的规则示例](https://www.v2ex.com/t/1151745)。
+- [酷我与酷狗](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L175-L192)、[酷狗广告文件](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuGouMusic.lpx#L12-L30)、[七猫](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L290-L294)、[有道广告配置](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L1519-L1524)均按主机匹配。
+- v2ray 域名分类标明了[番茄小说](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/fqnovel-ads#L1-L4)、[腾讯音乐](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/tencent-ads#L17-L53)、[新浪](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/sina-ads#L3)和 [PubMatic](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/pubmatic-ads#L1) 的广告主机。腾讯音乐的通用入口 `common6.y.qq.com` 不在拦截列表中。
+- [anti-AD 对照表](https://github.com/privacy-protection-tools/anti-AD/blob/69fb104723c8e53ec7f03ad6836128880f012457/anti-ad-domains.txt)与秋风存在[上游重合](https://github.com/privacy-protection-tools/anti-AD/blob/69fb104723c8e53ec7f03ad6836128880f012457/README.md#L54-L65)，仅用作交叉查询。15 个新增主机在两套公共 DNS 均有 A 记录，解析结果无法证明当前 iOS 客户端使用这些接口。拒绝和保留样例见[域名测试](tests/test_domestic_domains.py)、[权限测试](tests/test_privacy.py)和[淘宝回归测试](tests/test_taobao_ad_callbacks.py)。
+
 ## 大疆服务直连
 
 轻量版和懒人版为 15 个已核对的大疆域名后缀设为直连。范围来自大疆官方域名清单、ROMO 公告、中国官网和 v2fly 的大疆域名表。v2fly 的 `data/dji` 参与每日来源比对，改动经审核和测试后随原插件发布。生效时按 Loon 的规则优先级处理，主配置里的本地规则优先于插件。 [大疆域名清单](https://security.dji.com/zh/guidelines) · [ROMO 公告](https://security.dji.com/zh/post/announcement-40) · [大疆中国官网入口](https://www.dji.com.cn/) · [v2fly 固定版本](https://github.com/v2fly/domain-list-community/blob/f3813aaebe12433cbbe0489cdc0fdec72e677aa7/data/dji) · [Loon 规则优先级](https://nsloon.app/docs/Rule/)
