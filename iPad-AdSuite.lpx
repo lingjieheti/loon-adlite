@@ -1,5 +1,5 @@
 #!name = 常用 App 去广告（懒人版）
-#!desc = iPhone 和 iPad 共用。保留大疆直连，淘宝消息和登录沿用原配置。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
+#!desc = iPhone 和 iPad 共用，内置精选基础去广告。保留大疆直连，淘宝消息和登录沿用原配置。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
 #!date = 2026-12-12
@@ -29,6 +29,7 @@ DOMAIN,pagead2.googlesyndication.com,REJECT
 
 # 网页广告竞价
 DOMAIN,hbopenbid.pubmatic.com,REJECT
+DOMAIN,ads.pubmatic.com,REJECT
 DOMAIN,grid-bidder.criteo.com,REJECT
 DOMAIN,tlx.3lift.com,REJECT
 
@@ -54,13 +55,17 @@ DOMAIN,advertise.baicizhan.com,REJECT
 DOMAIN,advertise.baicizhan.org,REJECT
 DOMAIN,adpai.thepaper.cn,REJECT
 DOMAIN,cdn-new-ad.wtzw.com,REJECT
+DOMAIN,cdn-ad.wtzw.com,REJECT
 DOMAIN,api-ad-product.huxiu.com,REJECT
 
-# 喜马拉雅、酷狗音乐、蜻蜓 FM · 广告服务与素材
+# 喜马拉雅、酷狗、酷我、蜻蜓 FM · 广告服务与素材
 DOMAIN,adse.ximalaya.com,REJECT
 DOMAIN,adse.wsa.ximalaya.com,REJECT
 DOMAIN,ads.service.kugou.com,REJECT
 DOMAIN,adserviceretry.kugou.com,REJECT
+DOMAIN,adsfile.bssdlbig.kugou.com,REJECT
+DOMAIN,adsfilebssdlbig.ali.kugou.com,REJECT
+DOMAIN,mobilead.kuwo.cn,REJECT
 DOMAIN,ad.qingting.fm,REJECT
 DOMAIN,ad-cdn.qingting.fm,REJECT
 
@@ -68,6 +73,7 @@ DOMAIN,ad-cdn.qingting.fm,REJECT
 DOMAIN,api.newad.ifeng.com,REJECT
 DOMAIN,impservice.dictapp.youdao.com,REJECT
 DOMAIN,dsp-impr2.youdao.com,REJECT
+DOMAIN,ad-sdk-config.youdao.com,REJECT
 DOMAIN,bj.imp.voiceads.cn,REJECT
 
 # 百度地图 · 百度信息流广告投放与配置
@@ -100,8 +106,12 @@ DOMAIN,zlsdk.1rtb.net,REJECT
 DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT
 DOMAIN,log-api.pangolin-sdk-toutiao-b.com,REJECT
 
-# 字节跳动与穿山甲
+# 字节跳动、番茄小说与穿山甲
 DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,ads3-normal.zijieapi.com,REJECT
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
 DOMAIN,pangolin.snssdk.com,REJECT
 DOMAIN,pangolin-hl.snssdk.com,REJECT
 DOMAIN,pangolin-lf.snssdk.com,REJECT
@@ -117,8 +127,9 @@ DOMAIN,ali-ad.a.yximgs.com,REJECT
 DOMAIN,tx-ad.a.yximgs.com,REJECT
 DOMAIN,hw-ot-ad.a.yximgs.com,REJECT
 
-# 微博与 WPS 广告接口
+# 新浪、微博与 WPS 广告接口
 DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,adbox.sina.com.cn,REJECT
 DOMAIN,api-ad-adapter.wps.com,REJECT
 
 # 京东京媒广告
@@ -141,6 +152,8 @@ DOMAIN,admusicpic.music.126.net,REJECT
 # QQ音乐
 DOMAIN,adcdn.tencentmusic.com,REJECT
 DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
 
 # 腾讯视频
 DOMAIN,adsmind.gdtimg.com,REJECT
@@ -156,6 +169,8 @@ DOMAIN,adimg.uve.weibo.com,REJECT
 # 小红书
 DOMAIN,ads-img-al.xhscdn.com,REJECT
 DOMAIN,ads-img-qc.xhscdn.com,REJECT
+DOMAIN,ads-img-bak.xhscdn.com,REJECT
+DOMAIN,ads-vp5.xhscdn.com,REJECT
 DOMAIN,ads-video-al.xhscdn.com,REJECT
 DOMAIN,ads-video-qc.xhscdn.com,REJECT
 

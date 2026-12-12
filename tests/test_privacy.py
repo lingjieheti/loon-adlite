@@ -46,6 +46,8 @@ TV_AD_HOSTS = frozenset("""
 """.split())
 MOBILE_DIRECT_PROFILES = {"iPad-AdLite.lpx", "iPad-AdSuite.lpx"}
 MOBILE_UNTOUCHED = frozenset(shared.TAOBAO_MESSAGE_HOSTS) | {
+    "baichuan-sdk.alicdn.com", "baichuan-sdk.taobao.com", "hybrid.miniapp.taobao.com",
+    "wcp.taobao.com", "login.m.taobao.com", "online-msgacs.m.taobao.com",
     "opehs.tanx.com", "ef-dongfeng.tanx.com", "ifs.tanx.com",
 }
 PROFILES = {

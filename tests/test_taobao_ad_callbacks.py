@@ -26,6 +26,15 @@ class TaobaoAdCallbacks(ShoppingAdRequests):
             for method in ("GET", "POST"):
                 self.assert_passes("https://" + host + "/", method)
 
+    def test_basic_ad_subscription_exclusions(self):
+        for host in ("baichuan-sdk.alicdn.com", "baichuan-sdk.taobao.com", "hybrid.miniapp.taobao.com",
+                     "wcp.taobao.com", "online-msgacs.m.taobao.com", "login.m.taobao.com"):
+            self.assertNotIn(host, self.mitm_hosts)
+            self.assert_passes("https://" + host + "/")
+            self.assert_passes("https://" + host + "/api/", method="POST")
+        self.assert_passes("wss://wss-cntaobao.dingtalk.com/")
+        self.assert_passes("https://msgacs.m.taobao.com/accs/auth", method="POST")
+
     def test_ambiguous_or_unrelated_requests(self):
         for query in ("", "?i=demo", QUERY.replace("x%42+._-9", ""),
                       QUERY.replace("%42", "%4G"), QUERY.replace("%3D%3D", "%3D"),
