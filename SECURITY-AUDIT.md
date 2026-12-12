@@ -30,6 +30,12 @@
 - 风险：绕过隧道和 HTTP 代理后，这些连接可能跳过其他过滤，服务端会看到直连出口。共享主机上的其他请求也会受到相应设置影响。没有添加通配符、网段、DNS 服务器、证书或新解密主机。
 - 验证：逐项比对两个订阅的网络例外和直连规则，检查误加通配符、共享网关绕行和 DNS 服务器的反例，保留购物、广告回调和其他平台的回归检查。淘宝 10.70.0 商家会话的收发、重连和锁屏通知仍需真机复测。[权限检查](tests/test_privacy.py) · [消息测试](tests/test_shopping_apps.py)
 
+### 2026-12-10 · 浏览器回归作业时限
+
+- 范围：将 `Plugin checks` 的作业时限从 10 分钟调到 20 分钟，给 WebKit 的系统依赖下载留出时间。 [首次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48095478088/attempts/1) · [再次超时](https://github.com/lingjieheti/loon-adlite/actions/runs/48368185860/attempts/1)
+- 风险：Ubuntu 镜像持续缓慢时，作业等待时间可能延长至 20 分钟。依赖版本、读取权限及发布前的必需检查沿用现有配置。 [GitHub 作业时限](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idtimeout-minutes)
+- 验证：对照工作流前后版本，核实差异仅涉及作业时限。草稿分支运行现有发布审计、离线测试及 Chromium 和 WebKit 模拟页面回归。 [发布检查](.github/workflows/check-plugins.yml)
+
 ### 2026-12-09 · 淘宝站内消息直连
 
 - 范围：iPhone 和 iPad 共用的懒人版及轻量版为淘宝网络调度、消息候选主机和私信连接新增三条精确直连规则。 [域名依据](COVERAGE.md#淘宝站内消息)
