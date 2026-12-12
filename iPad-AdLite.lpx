@@ -1,13 +1,7 @@
 #!name = iPad 轻量去广告
-#!desc = 按完整主机名拦截部分广告。大疆服务和淘宝指定接口直连，淘宝消息及调度主机绕过隧道。激励广告可能无法领取。
+#!desc = 按完整主机名拦截部分广告。保留大疆直连，淘宝消息和登录沿用原配置。激励广告可能无法领取。
 #!author = lingjieheti
-#!date = 2026-12-11
-
-[General]
-# 仅针对淘宝消息与调度，保留共享购物网关的正常代理处理。
-bypass-tun = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-skip-proxy = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-real-ip = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
+#!date = 2026-12-12
 
 [Rule]
 # 大疆服务直连
@@ -26,15 +20,6 @@ DOMAIN-SUFFIX,djivideos.com,DIRECT
 DOMAIN-SUFFIX,robomaster.com,DIRECT
 DOMAIN-SUFFIX,romo.tech,DIRECT
 DOMAIN-SUFFIX,skypixel.com,DIRECT
-
-# 淘宝站内消息和网络调度
-DOMAIN,amdc.m.taobao.com,DIRECT
-DOMAIN,msgacs.m.taobao.com,DIRECT
-DOMAIN,wss-cntaobao.dingtalk.com,DIRECT
-# 淘宝共享网关仅指定直连
-DOMAIN,acs.m.taobao.com,DIRECT
-DOMAIN,guide-acs.m.taobao.com,DIRECT
-DOMAIN,h5api.m.taobao.com,DIRECT
 
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT
@@ -106,10 +91,9 @@ DOMAIN,adsmind.apdcdn.tc.qq.com,REJECT
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,tmead.y.qq.com,REJECT
 
-# 广告投放 SDK · 1RTB 和阿里妈妈
+# 广告投放 SDK · 1RTB
 DOMAIN,sdk.1rtb.net,REJECT
 DOMAIN,zlsdk.1rtb.net,REJECT
-DOMAIN,opehs.tanx.com,REJECT
 
 # 穿山甲广告 SDK · 专用日志主机
 DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT
@@ -163,9 +147,6 @@ DOMAIN,adsmind.gdtimg.com,REJECT
 # 优酷
 DOMAIN,adx-open-service.youku.com,REJECT
 DOMAIN,yk-ssp.ad.youku.com,REJECT
-
-# 爱奇艺
-DOMAIN,ef-dongfeng.tanx.com,REJECT
 
 # 微博
 DOMAIN,bootpreload.uve.weibo.com,REJECT

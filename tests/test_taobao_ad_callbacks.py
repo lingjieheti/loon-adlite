@@ -1,4 +1,4 @@
-"""Test the mobile Taobao homepage's JSONP banner exposure separately from navigation."""
+"""Keep Taobao homepage callbacks and shopping outside the mobile filters."""
 from test_suite import ShoppingAdRequests
 
 
@@ -10,16 +10,21 @@ QUERY = "?i=x%42+._-9&p=" + PACKET + "&callback=__jp0"
 
 class TaobaoAdCallbacks(ShoppingAdRequests):
     def test_homepage_banner_jsonp_exposures(self):
-        self.assertIn("ifs.tanx.com", self.mitm_hosts)
+        self.assertNotIn("ifs.tanx.com", self.mitm_hosts)
         self.assertNotIn("ifs.tanx.com", self.blocked_hosts)
-        # Match the raw i lengths of the two homepage templates without storing identifiers.
+        # Formerly rewritten callbacks must now pass without decryption or rejection.
         for size, suffix in ((3360, "0"), (3363, "123")):
             encoded = "%AB" * (size // 3)
             url = HOST + PATH + f"?i={encoded}&p={PACKET}&callback=__jp{suffix}"
-            hit, = [rule for rule in self.rules if rule.matches(url, method="GET")]
-            self.assertEqual((hit.phase, hit.action), ("request", "reject(404)"))
-        for method in ("POST", "HEAD", "PUT", "OPTIONS", "DELETE"):
+            self.assert_passes(url)
+        for method in ("GET", "POST", "HEAD", "PUT", "OPTIONS", "DELETE"):
             self.assert_passes(HOST + PATH + QUERY, method)
+
+    def test_tanx_hosts_do_not_intercept_taobao(self):
+        for host in ("opehs.tanx.com", "ef-dongfeng.tanx.com", "ifs.tanx.com"):
+            self.assertNotIn(host, self.mitm_hosts)
+            for method in ("GET", "POST"):
+                self.assert_passes("https://" + host + "/", method)
 
     def test_ambiguous_or_unrelated_requests(self):
         for query in ("", "?i=demo", QUERY.replace("x%42+._-9", ""),

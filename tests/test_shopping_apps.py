@@ -54,7 +54,7 @@ class ShoppingAppAds(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.matches(url), [])
 
-    def test_message_routes_preserve_chat_and_shared_commerce(self):
+    def test_message_and_commerce_requests_follow_the_user_configuration(self):
         # Offline route probes. Paths and ports do not establish current iOS endpoints.
         urls = (
             MTOP + "mtop.taobao.wireless.home.newface.awesome.get/1.0/",
@@ -62,12 +62,17 @@ class ShoppingAppAds(unittest.TestCase):
             "https://guide-acs.m.taobao.com/gw/mtop.taobao.wireless.home.splash.awesome.get/1.0/",
             "https://guide-acs.m.taobao.com/gw/mtop.cainiao.adx.flyad.getad/1.0/",
             "https://msgacs.m.taobao.com/accs/auth",
+            "https://msgacs.m.taobao.com:443/accs/auth",
             "https://h5api.m.taobao.com/h5/mtop.taobao.login.token.get.h5/2.0/",
             "https://h5api.m.taobao.com.example.org/h5/mtop.taobao.login.token.get.h5/2.0/",
             "https://acs.m.taobao.com/gw/mtop.trade.order.create/1.0/",
             "http://amdc.m.taobao.com/amdc/mobileDispatch",
             "https://amdc.m.taobao.com/",
             "wss://wss-cntaobao.dingtalk.com/",
+            "wss://wss-cntaobao.dingtalk.com:443/",
+            "https://opehs.tanx.com/",
+            "https://ef-dongfeng.tanx.com/",
+            "https://ifs.tanx.com/display_ifs?i=demo&p=fixture",
             "https://msgacs.m.taobao.com.example.org/accs/auth",
             "https://online-msgacs.m.taobao.com/accs/auth",
             "wss://sub.wss-cntaobao.dingtalk.com/",
@@ -78,47 +83,38 @@ class ShoppingAppAds(unittest.TestCase):
             "https://courier.push.apple.com:5223/",
             "https://courier.push.apple.com:443/",
         )
+        self.assertTrue(set(shared.TAOBAO_MESSAGE_HOSTS) <= {urlsplit(url).hostname for url in urls})
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx", "iPad-InlineAds.lpx"):
             sections = shared.read_sections(shared.ROOT / name)
             rules = sections.get("rule", [])
             blocked = shared.rejected_hosts(rules)
             direct = {line.split(",")[1] for line in rules
                       if line.startswith("DOMAIN,") and line.endswith(",DIRECT")}
-            expected = set(shared.TAOBAO_MESSAGE_HOSTS) if name != "iPad-InlineAds.lpx" else set()
+            suffixes = [line.split(",")[1] for line in rules
+                        if line.startswith("DOMAIN-SUFFIX,") and line.endswith(",DIRECT")]
             decrypted = {host.strip() for line in sections.get("mitm", [])
                          for host in line.partition("=")[2].split(",")}
             rewrites = [shared.Rewrite.parse(line) for line in sections.get("rewrite", [])]
             for url in urls:
                 with self.subTest(plugin=name, url=url):
                     host = urlsplit(url).hostname
-                    self.assertEqual(host in direct, host in expected)
+                    self.assertNotIn(host, direct)
+                    self.assertFalse(shared.matches_domain_suffix(host, suffixes))
                     self.assertNotIn(host, blocked)
                     self.assertNotIn(host, decrypted)
                     for method in ("GET", "POST"):
                         self.assertFalse(any(rule.matches(url, method=method) for rule in rewrites))
 
-    def test_only_message_transport_and_dispatch_bypass_tunnel_proxy_and_fake_ip(self):
-        expected = {"amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com"}
-        keep = {"acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com",
-                "online-msgacs.m.taobao.com", "msgacs.m.taobao.com.example.org",
-                "wss-goofish.dingtalk.com", "sub.wss-cntaobao.dingtalk.com", "api.openai.com",
-                "ifs.tanx.com", "opehs.tanx.com", "alipay.com", "courier.push.apple.com"}
+    def test_no_mobile_tunnel_proxy_or_dns_overrides_and_only_dji_direct(self):
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx", "iPad-InlineAds.lpx"):
-            sections = shared.read_sections(shared.ROOT / name)
-            if name == "iPad-InlineAds.lpx":
+            with self.subTest(plugin=name):
+                sections = shared.read_sections(shared.ROOT / name)
                 self.assertNotIn("general", sections)
-                continue
-            lines = sections["general"]
-            self.assertEqual(len(lines), 3)
-            options = dict(line.split(" = ", 1) for line in lines)
-            self.assertEqual(set(options), {"bypass-tun", "skip-proxy", "real-ip"})
-            for key, value in options.items():
-                with self.subTest(plugin=name, option=key):
-                    hosts = value.split(",")
-                    self.assertCountEqual(hosts, expected)
-                    self.assertTrue(keep.isdisjoint(hosts))
-            for host in expected | {"acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com"}:
-                self.assertEqual(sections["rule"].count(f"DOMAIN,{host},DIRECT"), 1)
+                if name == "iPad-InlineAds.lpx":
+                    self.assertNotIn("rule", sections)
+                    continue
+                routes = [line for line in sections["rule"] if shared.rejected_host(line) is None]
+                self.assertEqual(routes, shared.DJI_DIRECT)
 
     def test_sams_club_business_and_cdn_traffic_bypasses_the_plugin(self):
         urls = (

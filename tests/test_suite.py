@@ -30,9 +30,7 @@ DJI_DIRECT = [f"DOMAIN-SUFFIX,{suffix},DIRECT" for suffix in DJI_SUFFIXES]
 TAOBAO_TRANSPORT_HOSTS = ("amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com")
 TAOBAO_GATEWAYS = ("acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com")
 TAOBAO_MESSAGE_HOSTS = TAOBAO_TRANSPORT_HOSTS + TAOBAO_GATEWAYS
-MOBILE_GENERAL = [f"{key} = {','.join(TAOBAO_TRANSPORT_HOSTS)}"
-                  for key in ("bypass-tun", "skip-proxy", "real-ip")]
-MOBILE_DIRECT = DJI_DIRECT + [f"DOMAIN,{host},DIRECT" for host in TAOBAO_MESSAGE_HOSTS]
+MOBILE_DIRECT = DJI_DIRECT
 
 # Only this reviewed endpoint may receive an inline JSON acknowledgement without upstream I/O.
 WECHAT_IMPRESSION_ACTION = 'response.body.mock("json", `{"ret":0}`, 200)'
@@ -49,8 +47,6 @@ REQUEST_CASE_HEADERS = {PDD_IMAGE_CALLBACK: {"Sec-Fetch-Dest": "image"}}
 REQUEST_CASES = {
     PDD_IMAGE_CALLBACK: "reject_img(200)",
     "https://im-x.jd.com/dsp/np?log=example_1&v=404": "reject_img(200)",
-    ("https://ifs.tanx.com/display_ifs?i=x%42+._-9&p=AAAAAAAAAAAAAAAA%2FBBBBBBBBBBBBBBBBB%3D%3D"
-     "&callback=__jp0"): "reject(404)",
     "https://mp.weixin.qq.com/mp/ad_report?action=see_report&aid=314&tid=demo&seepos=2&report_type=0": "reject_img(200)",
     "https://mp.weixin.qq.com/mp/advertisement_report?action=extra_report&x5=0&f=json": "reject_dict(200)",
     "https://cdn-xyk-app.bankofbeijing.com.cn/cdn/resource/image/advertise/2026/banner.jpg": "reject_img(200)",
@@ -238,9 +234,8 @@ class AdSuite(unittest.TestCase):
 
     def test_original_domains_and_inline_rules_are_preserved(self):
         lite = read_sections(ROOT / "iPad-AdLite.lpx")
-        self.assertEqual(set(lite), {"general", "rule"})
-        self.assertEqual(lite["general"], MOBILE_GENERAL)
-        self.assertEqual(lite["general"], self.sections["general"])
+        self.assertEqual(set(lite), {"rule"})
+        self.assertNotIn("general", self.sections)
         self.assertEqual(lite["rule"], self.sections["rule"])
         self.assertEqual(len(set(lite["rule"])), len(lite["rule"]))
         original_hosts = {
@@ -301,7 +296,7 @@ class AdSuite(unittest.TestCase):
                         self.assertFalse(any(r.matches(url) for r in rewrites))
 
     def test_hosts_and_all_rule_entry_points(self):
-        self.assertEqual(set(self.sections), {"general", "rule", "rewrite", "mitm"})
+        self.assertEqual(set(self.sections), {"rule", "rewrite", "mitm"})
         self.assertEqual(self.sections["rule"][:len(MOBILE_DIRECT)], MOBILE_DIRECT)
         rejected = self.sections["rule"][len(MOBILE_DIRECT):]
         blocked = rejected_hosts(rejected)
