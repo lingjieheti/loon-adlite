@@ -1,20 +1,20 @@
 # 常用 App 去广告的覆盖范围
 
-iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 95 个固定广告主机和 5 个上游同步主机，合计 100 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
+iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 94 个固定广告主机和 5 个上游同步主机，合计 99 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
 
 按 App 查看正常业务入口、保留的规则和实机验证边界，请参阅[连接兼容性复核](COMPATIBILITY.md)。
 
 ## 基础去广告
 
-轻量版和懒人版都内置了精选规则，使用其中一份即可。对照 2026-12-02 发布的秋风 Only.Ads 1.7.9，本次更新前已覆盖 45 个完全相同的广告主机，再补入 15 个。合计 60 个是两份清单中相同的完整主机名，已计入上方的 100 个，不代表拦截率。
+轻量版和懒人版都内置了精选规则，使用其中一份即可。对照秋风 Only.Ads 1.7.9，12 月 12 日的更新在原有 45 个重合主机的基础上补入 15 个，当时两份清单重合 60 个。12 月 13 日因网页视频兼容性撤下 `ads.pubmatic.com` 后，该批保留 14 个。两份清单目前重合 59 个，均已计入上方的 99 个。[12 月 12 日的更新](https://github.com/lingjieheti/loon-adlite/pull/41)
 
-| 场景 | 新增的完整主机名 |
+| 场景 | 12 月 12 日补入且目前仍拦截的完整主机名 |
 | --- | --- |
 | 小红书开屏素材 | `ads-img-bak.xhscdn.com`、`ads-vp5.xhscdn.com` |
 | 酷我与酷狗 | `mobilead.kuwo.cn`、`adsfile.bssdlbig.kugou.com`、`adsfilebssdlbig.ali.kugou.com` |
 | 腾讯音乐 | `adstats.tencentmusic.com`、`tmeadcomm.y.qq.com` |
 | 番茄小说 | `ads3-normal.zijieapi.com`、`ads3-normal-hl.zijieapi.com`、`ads5-normal.zijieapi.com`、`ads5-normal-hl.zijieapi.com` |
-| 七猫、有道、新浪和网页广告 | `cdn-ad.wtzw.com`、`ad-sdk-config.youdao.com`、`adbox.sina.com.cn`、`ads.pubmatic.com` |
+| 七猫、有道和新浪 | `cdn-ad.wtzw.com`、`ad-sdk-config.youdao.com`、`adbox.sina.com.cn` |
 
 原表 670 条中有 642 个精确域名、13 条 IP 规则、11 条域名后缀和 4 条关键词。后面三类均未引入。`wcp.taobao.com`、`hybrid.miniapp.taobao.com`、`baichuan-sdk.taobao.com`、`baichuan-sdk.alicdn.com` 及 Tanx 相关主机未纳入拦截或解密。京东商品图、拼多多回调和微信素材也没有整域拦截。原有拼多多图片回调仍按路径和请求类型判断。
 
@@ -24,7 +24,8 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 
 - **Google 视频直播和点播**。部分播放器需要从 `pubads.g.doubleclick.net` 取得 HLS 或 DASH 播放清单。轻量版和懒人版均允许访问这个共用主机，也允许它承载的广告请求。随节目合流的广告仍可能播放。[Google 播放清单地址](https://support.google.com/admanager/answer/7299051?hl=en) · [公开测试流](https://developers.google.com/ad-manager/dynamic-ad-insertion/streams) · [EasyList 的直播放行规则](https://github.com/easylist/easylist/blob/27076a68237ad6a4eebb00b190439473c926ea03/easylist/easylist_allowlist.txt#L530)
 
-- **网页竞价广告**。Loon 拦截 PubMatic、Criteo 和 TripleLift 的指定竞价主机。新增的 `tlx.3lift.com` 用于 Prebid 的浏览器竞价，AdAway 也收录了这个完整主机名。同一广告位可能向其他广告商询价。[PubMatic](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/pubmaticBidAdapter.js#L25) · [Criteo](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/criteoBidAdapter.js#L27) · [TripleLift](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/tripleliftBidAdapter.js#L10) · [AdAway](https://github.com/AdAway/adaway.github.io/blob/f39ba0a523564447dfa94e40327c1a14c02304dc/hosts.txt#L81)
+- **网页竞价广告**。轻量版和懒人版继续拦截 PubMatic 的 `hbopenbid.pubmatic.com` 以及 Criteo 和 TripleLift 的指定竞价主机。`tlx.3lift.com` 用于 Prebid 的浏览器竞价，AdAway 也收录了这个完整主机名。同一广告位可能向其他广告商询价。[PubMatic](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/pubmaticBidAdapter.js#L25) · [Criteo](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/criteoBidAdapter.js#L27) · [TripleLift](https://github.com/prebid/Prebid.js/blob/9902b20d730d4b4afb13d09256e059a73f929e70/modules/tripleliftBidAdapter.js#L10) · [AdAway](https://github.com/AdAway/adaway.github.io/blob/f39ba0a523564447dfa94e40327c1a14c02304dc/hosts.txt#L81)
+- **网页视频与 PubMatic**。Zee Business 的视频页从 `ads.pubmatic.com` 加载竞价脚本，播放器在收到竞价回调后才开始加载正片。Fox Sports Australia 有启用过滤后视频无法播放的反馈，AdGuard 在 iOS 上为该站放行了 PWT 和其他播放器请求。两份移动订阅现将整个主机交给原有网络配置处理，因此该主机上的广告投放和追踪请求也可能发出。当前尚未在 iPhone 或 iPad 上验证这些网站的播放结果。[Zee Business 视频页](https://www.zeebiz.com/videos) · [播放器代码](https://www.zeebiz.com/_next/static/chunks/2497.ddf60a4615e85578.js) · [Fox Sports 原始反馈](https://github.com/AdguardTeam/AdguardFilters/issues/247017) · [AdGuard iOS 规则](https://github.com/AdguardTeam/AdguardFilters/blob/25349b96bf8f9b9cb47d65dcc628d8d63be74fc1/BaseFilter/sections/allowlist.txt#L204-L209)
 - **百度联盟展示广告**。AMP 的百度广告组件从 `dup.baidustatic.com` 加载广告脚本，EasyList China 也将其列为广告主机，因此插件精确拦截该主机。另一个广告主机 `cpro.baidustatic.com` 有四个网站的指定脚本放行例外，因此留给能识别来源网页和路径的浏览器过滤器处理。[AMP 百度广告组件](https://github.com/ampproject/amphtml/blob/29d4f68e5a1017ed5d63e3086b219b4b25a41332/ads/vendors/baidu.js#L16-L35) · [EasyList China 主机规则](https://github.com/easylist/easylistchina/blob/7efab892b13dc99ed81f1995887a9c0f79510362/easylistchina.txt#L7928) · [网站例外](https://github.com/easylist/easylistchina/blob/7efab892b13dc99ed81f1995887a9c0f79510362/easylistchina.txt#L15828-L15829)
 - **Pornhub 网页**。Loon 另拦 `a.adtng.com` 和 `ads.trafficjunky.net`。页面内嵌广告、同源投放及拼入正片的片段仍可能出现。这两条全局规则也会影响其他网站。EasyList 允许 `hanime.tv` 的部分嵌入框架访问 `adtng.com/get/`；若框架实际使用 `a.adtng.com`，Loon 的域名拦截仍会生效。尚未验证该站的实际播放影响。[域名清单](https://github.com/v2ray/domain-list-community/blob/564849233e2fa3a33e71a4b02dd51bcc7a9bc1a8/data/category-ads#L74-L81) · [TrafficJunky 广告位](https://www.trafficjunky.com/advertiser/ad-formats) · [EasyList 框架例外](https://github.com/easylist/easylist/blob/68a1b6472a6954f713eb62f3919ca7b8301f5ab4/easylist/easylist_allowlist.txt#L489)
 - **Safari 页面清理**。可选助手通过站点专用 CSS 隐藏部分侧栏、移动播放页广告容器及明确标记的投放元素。它可以清掉部分广告占位，无法识别已经拼进视频的广告。该功能需用支持用户脚本的扩展单独安装。[网页助手](web/pornhub.user.js)
