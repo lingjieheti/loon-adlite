@@ -181,7 +181,7 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 | BOSS 直聘 | `api-ios.zhipin.com/api/zpCommon/user/startupAd` 启动广告。 | [iOS 启动广告接口](https://github.com/zirawell/R-Store/blob/a4f3b10d6038d77ae3e1ff68bd19a49071ebabd3/Rule/QuanX/Adblock/App/B/Boss%E7%9B%B4%E8%81%98/snippet/boss.snippet#L13-L15) |
 | 去哪儿 | `homefront.qunar.com/front/splash/ad` 独立开屏广告请求。 | [去哪儿开屏](https://github.com/fmz200/wool_scripts/blob/58f6cce6dbd5c5fe50c2998938f9c2ba631a7c18/Loon/plugin/split/partQ/Qunar.lpx#L14-L16) |
 | 飞常准 | app.variflight.com 保留原始 HTTPS 连接。 | 该主机提供行程、航班和会员服务页面，广告目录使用原始响应。[飞常准出行](https://app.variflight.com/trip/) |
-| 北京银行信用卡「掌上京彩」 | 静态主机 `cdn-xyk-app.bankofbeijing.com.cn` 的 `/cdn/resource/image/advertise/` 中，以 JPG、JPEG、PNG、GIF 或 WebP 为扩展名的图片。 | [广告图片目录](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partB/ZhangShangJingCai.lpx#L12-L14) |
+| 北京银行信用卡「掌上京彩」 | 静态主机 `cdn-xyk-app.bankofbeijing.com.cn` 的 `/cdn/resource/image/advertise/` 中，以 JPG、JPEG、PNG、GIF 或 WebP 为扩展名的图片。 | [广告图片目录](https://github.com/fmz200/wool_scripts/blob/ba0c19e22f5217f010d1e75f15ba74b95970f8ed/Loon/plugin/split/partZ/ZhangShangJingCai.lpx#L12-L14) |
 | 广发信用卡「发现精彩」 | static.95508.com 的正规业务文件和图片沿用原连接。 | 弹窗广告素材可能再次显示。[广发公开文件](https://static.95508.com/cgbstatic/POCM/commercialPensionFile/20260710/202607101010403506981409129447.pdf) |
 
 公开规则与离线样本可用于核对匹配范围。这些广告位在当前 iPhone、iPad 版本上的实际命中和启动耗时还待验证。广告素材如已缓存，首次重新打开 App 时仍可能显示。
