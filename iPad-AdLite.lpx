@@ -1,7 +1,7 @@
 #!name = iPad 轻量去广告
 #!desc = 内置精选基础去广告，仅匹配完整广告主机名。保留大疆直连，淘宝消息和登录沿用原配置。激励广告可能无法领取。
 #!author = lingjieheti
-#!date = 2026-12-12
+#!date = 2026-12-13
 
 [Rule]
 # 大疆服务直连
@@ -28,7 +28,6 @@ DOMAIN,pagead2.googlesyndication.com,REJECT
 
 # 网页广告竞价
 DOMAIN,hbopenbid.pubmatic.com,REJECT
-DOMAIN,ads.pubmatic.com,REJECT
 DOMAIN,grid-bidder.criteo.com,REJECT
 DOMAIN,tlx.3lift.com,REJECT
 

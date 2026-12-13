@@ -2,7 +2,7 @@
 #!desc = iPhone 和 iPad 共用，内置精选基础去广告。保留大疆直连，淘宝消息和登录沿用原配置。广告域名拦截无需证书，指定主机开启 HTTPS 解密后还可过滤部分开屏和信息流广告。
 #!author = lingjieheti
 #!loon_version = 3.5.1(978)
-#!date = 2026-12-12
+#!date = 2026-12-13
 
 [Rule]
 # 大疆服务直连
@@ -29,7 +29,6 @@ DOMAIN,pagead2.googlesyndication.com,REJECT
 
 # 网页广告竞价
 DOMAIN,hbopenbid.pubmatic.com,REJECT
-DOMAIN,ads.pubmatic.com,REJECT
 DOMAIN,grid-bidder.criteo.com,REJECT
 DOMAIN,tlx.3lift.com,REJECT
 

@@ -1,7 +1,8 @@
 """Verify that domestic app ad hosts stay separate from adjacent content and account services."""
 import unittest
+from urllib.parse import urlsplit
 
-from test_suite import ROOT, read_sections, rejected_hosts
+from test_suite import ROOT, Rewrite, matches_domain_suffix, read_sections, rejected_hosts
 
 
 # Reviewed ad hosts paired with ordinary services from the same app or publisher.
@@ -19,7 +20,7 @@ APP_HOSTS = (
     (("adstats.tencentmusic.com", "tmeadcomm.y.qq.com"),
      ("common6.y.qq.com", "y.qq.com", "u.y.qq.com", "isure.stream.qqmusic.qq.com")),
     (("adbox.sina.com.cn",), ("news.sina.com.cn", "api.weibo.com")),
-    (("ads.pubmatic.com",), ("www.pubmatic.com", "help.pubmatic.com")),
+    (("hbopenbid.pubmatic.com",), ("www.pubmatic.com", "help.pubmatic.com")),
     (("video-dsp.pddpic.com",), ("img.pddpic.com", "video.pddpic.com", "mobile.yangkeduo.com")),
     (("ad.api.moji.com", "adlaunch.moji.com"), ("wwwapi.moji.com", "api.moji.com")),
     (("adx.hupu.com",), ("nba.hupu.com", "m.hupu.com")),
@@ -38,6 +39,32 @@ APP_HOSTS = (
 
 
 class DomesticDomainRules(unittest.TestCase):
+    def test_pubmatic_video_scripts_pass_while_the_auction_is_blocked(self):
+        scripts = (
+            # Fox Sports: https://whogetsmydata.com/scan/142177
+            "https://ads.pubmatic.com/AdServer/js/pwt/157184/1404/pwt.js",
+            # Zee Business: https://www.zeebiz.com/_next/static/chunks/pages/_app-3048931f2ca93b71.js
+            "https://ads.pubmatic.com/AdServer/js/pwt/158141/10819/pwt.js",
+        )
+        auction = "https://hbopenbid.pubmatic.com/translator?source=ow-client"
+        for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
+            sections = read_sections(ROOT / name)
+            routes = [entry.split(",") for entry in sections["rule"]]
+            exact = {host for kind, host, _ in routes if kind == "DOMAIN"}
+            suffixes = {host for kind, host, _ in routes if kind == "DOMAIN-SUFFIX"}
+            decrypted = {host.strip() for line in sections.get("mitm", [])
+                         for host in line.partition("=")[2].split(",")}
+            rewrites = [Rewrite.parse(line) for line in sections.get("rewrite", [])]
+            with self.subTest(plugin=name, url=auction):
+                self.assertIn(f"DOMAIN,{urlsplit(auction).hostname},REJECT", sections["rule"])
+            for script in scripts:
+                with self.subTest(plugin=name, url=script):
+                    host = urlsplit(script).hostname
+                    self.assertNotIn(host, exact)
+                    self.assertFalse(matches_domain_suffix(host, suffixes))
+                    self.assertNotIn(host, decrypted)
+                    self.assertFalse(any(rule.matches(script, mime="application/javascript") for rule in rewrites))
+
     def test_both_subscriptions_block_only_the_named_ad_hosts(self):
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = read_sections(ROOT / name)
