@@ -6,6 +6,19 @@ GitHub Actions 每天北京时间 12:17 排期检查京东、腾讯和优酷的�
 
 GitHub 每天北京时间 11:27 排期比对本页和覆盖说明（COVERAGE.md）引用的固定版本 GitHub 文件。报告列出已变化、已移除和未能核对的文件，供维护者逐项复核。官网、Gist 等其他来源随功能更新人工核对。维护时先对照许可、设备权限和相关测试，再将选中的改动合入发布分支。[查看历次比对](https://github.com/lingjieheti/loon-adlite/actions/workflows/review-upstreams.yml)
 
+## 基础去广告的筛选依据
+
+2026-12-12 参考 [TG-Twilight / 秋风 Only.Ads 1.7.9](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/Filters/AWAvenue-Ads-Rule-Surge-RULE-SET-Only.Ads.list)（[GPLv3](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/LICENSE)），逐项比对完整主机名，当时新增 15 条本地精确规则。12 月 13 日撤下其中的 `ads.pubmatic.com`，现有 14 条仍生效。见[当前主机列表](COVERAGE.md#基础去广告)。插件不下载上游表，也不随该表变更自动扩充。下列资料用于核对用途。
+
+- 小红书的两处开屏素材见[秋风提交说明](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/commit/a5af99ea6ed76facd752428cd684dad1f12e21bf)、[素材来源记录](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/b70d71b65b83e0c152641bb6bb4dcf5375e286b7/assets/README_Update.md#L779)、[小红书分组](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L781-L787)和[用户的规则示例](https://www.v2ex.com/t/1151745)。
+- [酷我与酷狗](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L175-L192)、[酷狗广告文件](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuGouMusic.lpx#L12-L30)、[七猫](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L290-L294)、[有道广告配置](https://github.com/vokins/ad/blob/5f177915e12fbaed055dd2ef79f56b97f689ac58/ad.lsr#L1519-L1524)均按主机匹配。
+- v2ray 域名分类标明了[番茄小说](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/fqnovel-ads#L1-L4)、[腾讯音乐](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/tencent-ads#L17-L53)、[新浪](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/sina-ads#L3)和 [PubMatic](https://github.com/v2ray/domain-list-community/blob/47ac896435226cfe5e62af9c01a70778cb637558/data/pubmatic-ads#L1) 的广告主机。腾讯音乐的通用入口 `common6.y.qq.com` 不在拦截列表中。
+- [anti-AD 对照表](https://github.com/privacy-protection-tools/anti-AD/blob/69fb104723c8e53ec7f03ad6836128880f012457/anti-ad-domains.txt)与秋风存在[上游重合](https://github.com/privacy-protection-tools/anti-AD/blob/69fb104723c8e53ec7f03ad6836128880f012457/README.md#L54-L65)，仅用作交叉查询。12 月 12 日核验的 15 个主机当时在两套公共 DNS 均有 A 记录，解析结果无法证明当前 iOS 客户端使用这些接口。拒绝和保留样例见[域名测试](tests/test_domestic_domains.py)、[权限测试](tests/test_privacy.py)和[淘宝回归测试](tests/test_taobao_ad_callbacks.py)。
+
+Fox Sports Australia 的原始反馈来自 Windows Chrome。AdGuard 的 iOS 规则为该站放行了 PubMatic 的 `/AdServer/js/pwt/*/pwt.js`，并另列播放器依赖。EasyList 对 WION、Zee Business 等站也按路径放行 PubMatic 脚本。两版移动插件据此撤下 `ads.pubmatic.com` 的整域拒绝，继续精确拦截 Prebid 使用的 `hbopenbid.pubmatic.com`。[原始反馈](https://github.com/AdguardTeam/AdguardFilters/issues/247017) · [AdGuard iOS 例外](https://github.com/AdguardTeam/AdguardFilters/blob/25349b96bf8f9b9cb47d65dcc628d8d63be74fc1/BaseFilter/sections/allowlist.txt#L204-L209) · [EasyList 网站例外](https://github.com/easylist/easylist/blob/7f25c99c09b4fd08d03a795725fcb5c1923586f1/easylist/easylist_allowlist.txt#L25-L26)
+
+Zee Business 视频页从 `ads.pubmatic.com` 加载 PWT。其播放器函数 `ow_bids` 每 10 毫秒重试，直到 `PWT.requestBids` 可用，再由竞价回调执行 `invokeVideoPlayer(videoUrl)` 初始化 Kaltura 播放器。AdGuard 为 Zee 系列网站提供了能触发回调的兼容代码。[Zee Business 前端](https://www.zeebiz.com/_next/static/chunks/pages/_app-3048931f2ca93b71.js) · [PWT 脚本](https://ads.pubmatic.com/AdServer/js/pwt/158141/10819/pwt.js) · [播放器初始化](https://www.zeebiz.com/_next/static/chunks/2497.ddf60a4615e85578.js) · [AdGuard 的 Zee 视频修复](https://github.com/AdguardTeam/AdguardFilters/blob/25349b96bf8f9b9cb47d65dcc628d8d63be74fc1/BaseFilter/sections/allowlist.txt#L198-L201)
+
 ## 大疆服务直连
 
 轻量版和懒人版为 15 个已核对的大疆域名后缀设为直连。范围来自大疆官方域名清单、ROMO 公告、中国官网和 v2fly 的大疆域名表。v2fly 的 `data/dji` 参与每日来源比对，改动经审核和测试后随原插件发布。生效时按 Loon 的规则优先级处理，主配置里的本地规则优先于插件。 [大疆域名清单](https://security.dji.com/zh/guidelines) · [ROMO 公告](https://security.dji.com/zh/post/announcement-40) · [大疆中国官网入口](https://www.dji.com.cn/) · [v2fly 固定版本](https://github.com/v2fly/domain-list-community/blob/f3813aaebe12433cbbe0489cdc0fdec72e677aa7/data/dji) · [Loon 规则优先级](https://nsloon.app/docs/Rule/)
@@ -24,7 +37,7 @@ GitHub 每天北京时间 11:27 排期比对本页和覆盖说明（COVERAGE.md�
 | 抖音 · 合并 | 从 Choler 的旧版实现核对推荐流广告标记，从 Belcheck 的旧版 iOS 静态分析核对候选开屏路径。本站仅处理同时包含可识别非广告作品或直播的成功 JSON。当前客户端的实际命中仍待验证。[Choler 字段示例](https://github.com/Choler/Surge/blob/3d9d3ed61676cd0e3f309156e47e60f509ae612a/Script/douyin.js#L27-L43) · [Belcheck 分析](https://github.com/belcheckyoung/Belcheck-QX-AdBlock/blob/12a4f9a5d21dd7efbf35b6b4d0e7e28889d6d24c/Docs/DouyinAdClean.md#L25-L65) · [抖音测试边界](COVERAGE.md#抖音主-app) |
 | 小红书、知乎、微博、酷安等内容 App · 合并 | 逐个核对首页广告卡、微博广告标记及酷安赞助卡，只从指定数组移除匹配项。腾讯视频和优酷的规则针对特定广告主机。爱奇艺另按首页、搜索卡片的广告标记以及官方频道资源记录的展示位过滤。视频口播和与正片合流的广告仍可能播放。[知乎广告卡](https://github.com/app2smile/rules/blob/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js#L33-L69) · [微博字段](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/weibo/weibo_main.js#L140-L155) · [其他内容 App 的来源](COVERAGE.md#内容和影音) |
 
-1RTB、Tanx、猫眼小程序及小红书广告主机的依据包括官方 iOS SDK、公开请求记录和当时的 DNS 解析。[独立投放主机](COVERAGE.md#独立投放主机补漏)
+1RTB、猫眼小程序和小红书广告主机的依据包括公开请求记录和当时的 DNS 解析。[独立投放主机](COVERAGE.md#独立投放主机补漏)
 
 旧版 B 站三条复写的样本继续用于比对上游变更，分别记录首页卡片和混排横幅、竖屏推广标记、开屏素材。对应广告目前可能显示。[首页卡片](https://github.com/Biliverse/ADBlock/blob/b0051916843f269d4b377aaf177f0d9e7b12e393/src/process/Response.mjs#L122-L179) · [竖屏样本](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146) · [开屏样本](https://github.com/realysy/bili-apis/blob/3802052be89effc3bbd27574037942310a23672d/docs/APP_widget/splash.md#L321-L351)
 
@@ -46,9 +59,17 @@ QQ 空间的范围来自维护者的抓包记录，曝光及 SDK 上报主机另
 
 穿山甲采用 AWAvenue 列出的两个完整日志主机。该项目的用户也在趣智校园及其支付宝小程序的广告清单里记录了这两个主机。[穿山甲主机](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/blob/3b96f6337ee05400d5be302f7e9bdd5188839b82/Filters/AWAvenue-Ads-Rule-Loon.module#L549-L550) · [用户提交的广告主机记录](https://github.com/TG-Twilight/AWAvenue-Ads-Rule/issues/193)
 
-淘宝手机网页首页脚本 3.3.45 含两条轮播广告样例。`apearAD` 在展示时读取 `args.ifs`，其 JSONP 帮助函数追加回调名。主动点按使用另一个字段 `targetUrl`。复核该文件时 SHA-256 为 `8339e20400dea06004b67ce15ddb0b243096f917404e56c6723b1f43e211620a`。京东的公开搜索样例也分别列出曝光和点击地址，网页请求记录显示 `np` 由图片加载发起。Loon 的 `reject_img(200)` 会在本机返回 1×1 GIF。[淘宝首页脚本](https://g.alicdn.com/dinamic/h5-tb-home/3.3.45/index.min.js) · [京东曝光与点击样例](https://github.com/justoneapi-official/justoneapi-python/blob/fe5fb527f8b1b791635957d24280290155601a4c/docs/api-examples/getApiJdSearchItemListV2.json#L4360-L4361) · [浏览器网络记录，第 125 页](https://internet.hactcm.edu.cn/fileservice/network/file/2024/2/26/133534299256773962.pdf#page=125) · [Loon 原生动作](https://nsloon.app/docs/Rewrite/rewrite_v2/)
+京东的公开搜索样例分别列出曝光和点击地址，网页请求记录显示 `np` 由图片加载发起。Loon 的 `reject_img(200)` 会在本机返回 1×1 GIF。[京东曝光与点击样例](https://github.com/justoneapi-official/justoneapi-python/blob/fe5fb527f8b1b791635957d24280290155601a4c/docs/api-examples/getApiJdSearchItemListV2.json#L4360-L4361) · [浏览器网络记录，第 125 页](https://internet.hactcm.edu.cn/fileservice/network/file/2024/2/26/133534299256773962.pdf#page=125) · [Loon 原生动作](https://nsloon.app/docs/Rewrite/rewrite_v2/)
 
 拼多多联盟的端点取自快递 100 适配，AdGuard 维护者另记录了该广告主机。本项目只取这条回调路径，并要求浏览器发送图片请求标记，以保留同一地址上的导航和其他用途。GitHub 文件使用固定提交，每日参与来源比对。官网脚本、课堂抓包和讨论跟帖在改动相应规则时复核。[联盟回调路径](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partK/KuaiDi100.lpx#L154-L158) · [维护者跟帖](https://github.com/AdguardTeam/AdguardFilters/issues/225770#issuecomment-4045419446) · [逐项覆盖](COVERAGE.md#短视频和购物广告监测)
+
+### 淘宝与 Tanx 已撤下的规则
+
+此前两版对淘宝消息、调度和共享网关指定直连，并为其中三个主机追加网络例外。收到发送失败的反馈后，已撤下这些设置，让用户原有的 Loon 配置决定分流。公开的旺旺网页代码和 DNS 记录无法确定当前 iOS 客户端的收发路径或故障原因。[主机与资料](COVERAGE.md#淘宝站内消息) · [消息排查](COVERAGE.md#淘宝消息排查)
+
+旧版拦截的 `opehs.tanx.com` 出现在阿里妈妈官方 iOS SDK 发布包和终端的 `/japi` 请求记录中。轻量版和懒人版均已撤下该主机和 `ef-dongfeng.tanx.com` 的拦截。[官方 iOS SDK](https://github.com/Alimama-TanxSDK/TanxSDK/tree/9f26282f362c32c15f3652072db01b18bf39563e) · [激励场景](https://cocoapods.org/pods/TanxSDK) · [终端记录](https://cn.v2ex.com/t/970893#reply10)
+
+淘宝手机网页首页脚本 3.3.45 含两条轮播广告样例。`apearAD` 在展示时读取 `args.ifs`，其 JSONP 帮助函数追加回调名。主动点按使用另一个字段 `targetUrl`。复核该文件时 SHA-256 为 `8339e20400dea06004b67ce15ddb0b243096f917404e56c6723b1f43e211620a`。懒人版已撤下 `ifs.tanx.com/display_ifs` 的曝光复写和该主机的 HTTPS 解密。[淘宝首页脚本](https://g.alicdn.com/dinamic/h5-tb-home/3.3.45/index.min.js)
 
 ## Safari 网页助手
 

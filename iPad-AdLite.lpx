@@ -1,13 +1,7 @@
 #!name = iPad 轻量去广告
-#!desc = 按完整主机名拦截部分广告。大疆服务和淘宝指定接口直连，淘宝消息及调度主机绕过隧道。激励广告可能无法领取。
+#!desc = 内置精选基础去广告，仅匹配完整广告主机名。保留大疆直连，淘宝消息和登录沿用原配置。激励广告可能无法领取。
 #!author = lingjieheti
-#!date = 2026-12-11
-
-[General]
-# 仅针对淘宝消息与调度，保留共享购物网关的正常代理处理。
-bypass-tun = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-skip-proxy = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
-real-ip = amdc.m.taobao.com,msgacs.m.taobao.com,wss-cntaobao.dingtalk.com
+#!date = 2026-12-13
 
 [Rule]
 # 大疆服务直连
@@ -26,15 +20,6 @@ DOMAIN-SUFFIX,djivideos.com,DIRECT
 DOMAIN-SUFFIX,robomaster.com,DIRECT
 DOMAIN-SUFFIX,romo.tech,DIRECT
 DOMAIN-SUFFIX,skypixel.com,DIRECT
-
-# 淘宝站内消息和网络调度
-DOMAIN,amdc.m.taobao.com,DIRECT
-DOMAIN,msgacs.m.taobao.com,DIRECT
-DOMAIN,wss-cntaobao.dingtalk.com,DIRECT
-# 淘宝共享网关仅指定直连
-DOMAIN,acs.m.taobao.com,DIRECT
-DOMAIN,guide-acs.m.taobao.com,DIRECT
-DOMAIN,h5api.m.taobao.com,DIRECT
 
 # Google AdMob / Ad Manager
 DOMAIN,googleads.g.doubleclick.net,REJECT
@@ -68,13 +53,17 @@ DOMAIN,advertise.baicizhan.com,REJECT
 DOMAIN,advertise.baicizhan.org,REJECT
 DOMAIN,adpai.thepaper.cn,REJECT
 DOMAIN,cdn-new-ad.wtzw.com,REJECT
+DOMAIN,cdn-ad.wtzw.com,REJECT
 DOMAIN,api-ad-product.huxiu.com,REJECT
 
-# 喜马拉雅、酷狗音乐、蜻蜓 FM · 广告服务与素材
+# 喜马拉雅、酷狗、酷我、蜻蜓 FM · 广告服务与素材
 DOMAIN,adse.ximalaya.com,REJECT
 DOMAIN,adse.wsa.ximalaya.com,REJECT
 DOMAIN,ads.service.kugou.com,REJECT
 DOMAIN,adserviceretry.kugou.com,REJECT
+DOMAIN,adsfile.bssdlbig.kugou.com,REJECT
+DOMAIN,adsfilebssdlbig.ali.kugou.com,REJECT
+DOMAIN,mobilead.kuwo.cn,REJECT
 DOMAIN,ad.qingting.fm,REJECT
 DOMAIN,ad-cdn.qingting.fm,REJECT
 
@@ -82,6 +71,7 @@ DOMAIN,ad-cdn.qingting.fm,REJECT
 DOMAIN,api.newad.ifeng.com,REJECT
 DOMAIN,impservice.dictapp.youdao.com,REJECT
 DOMAIN,dsp-impr2.youdao.com,REJECT
+DOMAIN,ad-sdk-config.youdao.com,REJECT
 DOMAIN,bj.imp.voiceads.cn,REJECT
 
 # 百度地图 · 百度信息流广告投放与配置
@@ -106,17 +96,20 @@ DOMAIN,adsmind.apdcdn.tc.qq.com,REJECT
 DOMAIN,ad.tencentmusic.com,REJECT
 DOMAIN,tmead.y.qq.com,REJECT
 
-# 广告投放 SDK · 1RTB 和阿里妈妈
+# 广告投放 SDK · 1RTB
 DOMAIN,sdk.1rtb.net,REJECT
 DOMAIN,zlsdk.1rtb.net,REJECT
-DOMAIN,opehs.tanx.com,REJECT
 
 # 穿山甲广告 SDK · 专用日志主机
 DOMAIN,log-api.pangolin-sdk-toutiao.com,REJECT
 DOMAIN,log-api.pangolin-sdk-toutiao-b.com,REJECT
 
-# 字节跳动与穿山甲
+# 字节跳动、番茄小说与穿山甲
 DOMAIN,ad.zijieapi.com,REJECT
+DOMAIN,ads3-normal.zijieapi.com,REJECT
+DOMAIN,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN,ads5-normal.zijieapi.com,REJECT
+DOMAIN,ads5-normal-hl.zijieapi.com,REJECT
 DOMAIN,pangolin.snssdk.com,REJECT
 DOMAIN,pangolin-hl.snssdk.com,REJECT
 DOMAIN,pangolin-lf.snssdk.com,REJECT
@@ -132,8 +125,9 @@ DOMAIN,ali-ad.a.yximgs.com,REJECT
 DOMAIN,tx-ad.a.yximgs.com,REJECT
 DOMAIN,hw-ot-ad.a.yximgs.com,REJECT
 
-# 微博与 WPS 广告接口
+# 新浪、微博与 WPS 广告接口
 DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,adbox.sina.com.cn,REJECT
 DOMAIN,api-ad-adapter.wps.com,REJECT
 
 # 京东京媒广告
@@ -156,6 +150,8 @@ DOMAIN,admusicpic.music.126.net,REJECT
 # QQ音乐
 DOMAIN,adcdn.tencentmusic.com,REJECT
 DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,tmeadcomm.y.qq.com,REJECT
 
 # 腾讯视频
 DOMAIN,adsmind.gdtimg.com,REJECT
@@ -164,9 +160,6 @@ DOMAIN,adsmind.gdtimg.com,REJECT
 DOMAIN,adx-open-service.youku.com,REJECT
 DOMAIN,yk-ssp.ad.youku.com,REJECT
 
-# 爱奇艺
-DOMAIN,ef-dongfeng.tanx.com,REJECT
-
 # 微博
 DOMAIN,bootpreload.uve.weibo.com,REJECT
 DOMAIN,adimg.uve.weibo.com,REJECT
@@ -174,6 +167,8 @@ DOMAIN,adimg.uve.weibo.com,REJECT
 # 小红书
 DOMAIN,ads-img-al.xhscdn.com,REJECT
 DOMAIN,ads-img-qc.xhscdn.com,REJECT
+DOMAIN,ads-img-bak.xhscdn.com,REJECT
+DOMAIN,ads-vp5.xhscdn.com,REJECT
 DOMAIN,ads-video-al.xhscdn.com,REJECT
 DOMAIN,ads-video-qc.xhscdn.com,REJECT
 

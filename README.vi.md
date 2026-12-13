@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Tiếng Việt** · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Español](README.es.md) · [العربية](README.ar.md)
 
-Tôi chia sẻ liên kết đăng ký dùng chung trên iPhone và iPad cho những ai thường dùng JD, Taobao hay Meituan, kể cả du học sinh ở Trung Quốc. Loon chặn yêu cầu ngay trên thiết bị khi tên máy chủ khớp hoàn toàn với một tên miền quảng cáo trong danh sách. Để lọc thêm một số quảng cáo nhúng trong ứng dụng, bạn có thể bật quy tắc viết lại trên thiết bị cho những yêu cầu cụ thể.
+Tôi chia sẻ liên kết đăng ký dùng chung trên iPhone và iPad cho những ai thường dùng JD, Pinduoduo hay Meituan, kể cả du học sinh ở Trung Quốc. Loon chặn yêu cầu ngay trên thiết bị khi tên máy chủ khớp hoàn toàn với một tên miền quảng cáo trong danh sách. Để lọc thêm một số quảng cáo nhúng trong ứng dụng, bạn có thể bật quy tắc viết lại trên thiết bị cho những yêu cầu cụ thể.
 
 ## Cài đặt
 
@@ -11,6 +11,8 @@ Tôi chia sẻ liên kết đăng ký dùng chung trên iPhone và iPad cho nh�
 Mở liên kết cài đặt trong Safari rồi xác nhận nhập vào Loon. Bạn cũng có thể dán địa chỉ đăng ký vào Configuration → Plugins → ＋. Lọc theo tên miền không cần chứng chỉ. Tiện ích xử lý ngay trên thiết bị, không tải mã lệnh từ xa và không thu thập dữ liệu sử dụng.
 
 Nếu đã đăng ký bản Suite, bạn chỉ cần làm mới đăng ký hiện tại. Nếu từng dùng tiện ích chặn quảng cáo khác của dự án này, hãy tắt mục cũ sau khi bật bản tất cả trong một để tránh áp dụng quy tắc hai lần.
+
+Cả Lite và Suite đều dùng lại cấu hình Loon hiện có cho tin nhắn Taobao. Nếu không gửi được tin nhắn, hãy làm mới đăng ký hiện tại, kết nối lại Loon rồi đóng và mở lại Taobao. Việc gửi và nhận tin nhắn vẫn cần được kiểm tra trên thiết bị thật. [Hướng dẫn khắc phục bằng tiếng Trung](COVERAGE.md#淘宝消息排查)
 
 ## Quảng cáo trong nội dung ứng dụng
 

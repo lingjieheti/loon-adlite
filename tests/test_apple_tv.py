@@ -61,9 +61,11 @@ class AppleTV(unittest.TestCase):
     def test_ads_use_exact_hosts_and_playback_keeps_existing_policy(self):
         lite = read_sections(ROOT / "iPad-AdLite.lpx")["rule"]
         ad_hosts = [value for _, value, action, *_ in self.rules if action == "REJECT"]
+        # Mobile subscriptions leave Tanx untouched. Keep the tvOS list unchanged.
+        tv_only = {h for h in ad_hosts if f"DOMAIN,{h},REJECT" not in lite}
+        self.assertEqual(tv_only, {"ef-dongfeng.tanx.com"})
         for host in ad_hosts:
             with self.subTest(host=host):
-                self.assertIn(f"DOMAIN,{host},REJECT", lite)
                 self.assertEqual(self.action(host), "REJECT")
                 self.assertIsNone(self.action(f"cdn.{host}"))
         for host in ("play.itunes.apple.com", "uts-api.itunes.apple.com", "www.apple.com",

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · **Français** · [Español](README.es.md) · [العربية](README.ar.md)
 
-Je partage l’abonnement que j’utilise sur iPhone et iPad avec les habitués de JD, Taobao ou Meituan, y compris les étudiants internationaux en Chine. Sur l’appareil, Loon bloque les requêtes dont le nom d’hôte correspond exactement à un domaine publicitaire répertorié. Pour filtrer aussi certaines publicités intégrées, vous pouvez activer les règles de réécriture locale qui ciblent des requêtes précises.
+Je partage l’abonnement que j’utilise sur iPhone et iPad avec les habitués de JD, Pinduoduo ou Meituan, y compris les étudiants internationaux en Chine. Sur l’appareil, Loon bloque les requêtes dont le nom d’hôte correspond exactement à un domaine publicitaire répertorié. Pour filtrer aussi certaines publicités intégrées, vous pouvez activer les règles de réécriture locale qui ciblent des requêtes précises.
 
 ## Installation
 
@@ -11,6 +11,8 @@ Je partage l’abonnement que j’utilise sur iPhone et iPad avec les habitués 
 Ouvrez le lien dans Safari et confirmez l’importation dans Loon. Vous pouvez aussi coller l’adresse d’abonnement dans Configuration → Plugins → ＋. Le filtrage par nom d’hôte fonctionne sans certificat. Le module traite le trafic sur votre appareil, sans charger de scripts distants ni collecter de données d’utilisation.
 
 Si vous utilisez déjà l’abonnement Suite, il suffit de l’actualiser. Si vous utilisiez un autre module de blocage publicitaire de ce projet, désactivez son entrée après avoir activé le module tout-en-un pour éviter les doublons.
+
+Avec Lite et Suite, la messagerie de Taobao suit à nouveau vos réglages Loon. Si l’envoi échoue, actualisez votre abonnement, reconnectez Loon et relancez Taobao. L’envoi et la réception restent à vérifier sur un appareil réel. [Dépannage en chinois](COVERAGE.md#淘宝消息排查)
 
 ## Publicités intégrées aux applications
 

@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · **Bahasa Indonesia** · [Русский](README.ru.md) · [Français](README.fr.md) · [Español](README.es.md) · [العربية](README.ar.md)
 
-Saya membagikan satu langganan yang saya pakai di iPhone dan iPad untuk pengguna aplikasi Tiongkok seperti JD, Taobao, dan Meituan, termasuk mahasiswa asing di Tiongkok. Loon memblokir permintaan di perangkat jika nama host sama persis dengan salah satu domain iklan dalam daftar. Untuk menyaring sebagian iklan di dalam aplikasi, Anda juga bisa mengaktifkan aturan penulisan ulang lokal yang berlaku pada permintaan tertentu.
+Saya membagikan satu langganan yang saya pakai di iPhone dan iPad untuk pengguna aplikasi Tiongkok seperti JD, Pinduoduo, dan Meituan, termasuk mahasiswa asing di Tiongkok. Loon memblokir permintaan di perangkat jika nama host sama persis dengan salah satu domain iklan dalam daftar. Untuk menyaring sebagian iklan di dalam aplikasi, Anda juga bisa mengaktifkan aturan penulisan ulang lokal yang berlaku pada permintaan tertentu.
 
 ## Pemasangan
 
@@ -11,6 +11,8 @@ Saya membagikan satu langganan yang saya pakai di iPhone dan iPad untuk pengguna
 Buka tautan pemasangan di Safari lalu konfirmasikan impor di Loon. Anda juga bisa menempelkan alamat langganan di Configuration → Plugins → ＋. Pemblokiran berdasarkan nama host berfungsi tanpa sertifikat. Plugin memproses lalu lintas di perangkat, tidak memuat skrip jarak jauh, dan tidak mengumpulkan data penggunaan.
 
 Jika sudah berlangganan Suite, cukup segarkan langganan tersebut. Jika sebelumnya memakai plugin pemblokir iklan lain dari proyek ini, nonaktifkan entri lama setelah mengaktifkan plugin serbaguna agar aturan tidak diterapkan dua kali.
+
+Di Lite dan Suite, pesan Taobao kembali mengikuti pengaturan Loon Anda. Jika pesan gagal terkirim, perbarui langganan yang ada, sambungkan ulang Loon, lalu tutup dan buka kembali Taobao. Pengiriman dan penerimaan pesan masih perlu diuji di perangkat. [Panduan pemecahan masalah dalam bahasa Mandarin](COVERAGE.md#淘宝消息排查)
 
 ## Iklan di dalam aplikasi
 

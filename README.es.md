@@ -2,7 +2,7 @@
 
 [简体中文](README.md) · [繁體中文](README.zh-Hant.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Bahasa Indonesia](README.id.md) · [Русский](README.ru.md) · [Français](README.fr.md) · **Español** · [العربية](README.ar.md)
 
-Comparto la suscripción que uso en el iPhone y el iPad con quienes utilizan aplicaciones como JD, Taobao y Meituan a diario, incluidos los estudiantes internacionales que viven en China. Loon bloquea las solicitudes en el dispositivo cuando el nombre del servidor coincide exactamente con un dominio publicitario de la lista. Para filtrar también algunos anuncios integrados, puedes activar reglas de reescritura local que solo se aplican a determinadas solicitudes.
+Comparto la suscripción que uso en el iPhone y el iPad con quienes utilizan aplicaciones como JD, Pinduoduo y Meituan a diario, incluidos los estudiantes internacionales que viven en China. Loon bloquea las solicitudes en el dispositivo cuando el nombre del servidor coincide exactamente con un dominio publicitario de la lista. Para filtrar también algunos anuncios integrados, puedes activar reglas de reescritura local que solo se aplican a determinadas solicitudes.
 
 ## Instalación
 
@@ -11,6 +11,8 @@ Comparto la suscripción que uso en el iPhone y el iPad con quienes utilizan apl
 Abre el enlace en Safari y confirma la importación en Loon. También puedes pegar la dirección de suscripción en Configuration → Plugins → ＋. El filtrado por nombre de host funciona sin certificado. El complemento procesa el tráfico en tu dispositivo, sin cargar scripts remotos ni recopilar datos de uso.
 
 Si ya tienes una suscripción a Suite, basta con actualizarla. Si usabas otro complemento de este proyecto para bloquear anuncios, desactiva la entrada anterior después de activar el complemento todo en uno para evitar que se dupliquen las reglas.
+
+En Lite y Suite, los mensajes de Taobao vuelven a usar tu configuración de Loon. Si no puedes enviar mensajes, actualiza la suscripción, vuelve a conectar Loon y reinicia Taobao. Falta comprobar el envío y la recepción en un dispositivo real. [Guía de diagnóstico en chino](COVERAGE.md#淘宝消息排查)
 
 ## Anuncios dentro de las aplicaciones
 
