@@ -30,6 +30,12 @@
 - 风险：[上游审计](https://github.com/lingjieheti/loon-adlite/actions/runs/50037273208/job/154250210288) 清理临时目录时发现 `commit-graphs` 仍有文件。关闭后台维护可减少写入与清理冲突。补全历史后核验祖先关系可能稍慢，清理失败仍会中止审计。
 - 验证：离线使用本地 Git 仓库抓取最新提交和历史提交，检查两次抓取都禁用自动维护和提交图写入，并验证来源、许可证及祖先关系检查仍然生效。[来源回归](tests/test_upstream_provenance.py)
 
+### 2026-12-15 · WebKit 回归使用预装依赖的镜像
+
+- 范围：仅将两组 WebKit 模拟页面测试移入 Microsoft 官方 Playwright Python 1.58.0 Ubuntu Noble 镜像，锁定 Linux x64 内容摘要。作业继续先运行发布审计、插件测试和 Chromium 两组回归。[超时记录](https://github.com/lingjieheti/loon-adlite/actions/runs/49391603730/attempts/1) · [Playwright 镜像说明](https://playwright.dev/python/docs/docker)
+- 风险：冷拉镜像约 957 MB，Microsoft 镜像仓库或 Python 包下载失败仍会阻止发布。容器禁用网络并使用非 root 用户，只读挂载仓库及同版 Python 包。容器内的测试使用临时目录。
+- 验证：核对注册表镜像摘要、架构和 Playwright 版本。检查工作流与发布审计，运行现有的离线、Chromium 和 WebKit 用例。对照四份订阅、网页脚本及发布工作流的文件内容。
+
 ### 2026-12-13 · PubMatic 与新闻视频播放
 
 - 范围：从 iPhone、iPad 的轻量版及懒人版移除对 `ads.pubmatic.com` 的整域拒绝。公开新闻视频页面会从该主机加载 OpenWrap 竞价脚本，EasyList 和 AdGuard 在指定网站为这种请求设置了例外。独立竞价入口 `hbopenbid.pubmatic.com` 仍由精确主机规则拦截。[EasyList 例外](https://github.com/easylist/easylist/blob/7f25c99c09b4fd08d03a795725fcb5c1923586f1/easylist/easylist_allowlist.txt#L25-L26) · [AdGuard 的 iOS 例外](https://github.com/AdguardTeam/AdguardFilters/blob/25349b96bf8f9b9cb47d65dcc628d8d63be74fc1/BaseFilter/sections/allowlist.txt#L204-L209)
