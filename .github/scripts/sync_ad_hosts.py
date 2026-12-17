@@ -73,14 +73,15 @@ def snapshot(revision=None):
         git(directory, "init", "--bare", "--quiet", "--object-format=sha1", "--template=")
         remote = f"https://github.com/{REPOSITORY}.git"
         branch = "refs/heads/master:refs/heads/upstream"
-        git(directory, "fetch", "--quiet", "--depth=1", "--no-tags", "--no-recurse-submodules",
-            remote, branch, timeout=90)
+        # Background Git maintenance can still be writing commit-graphs at temporary directory cleanup.
+        fetch = ("fetch", "--quiet", "--no-tags", "--no-recurse-submodules",
+                 "--no-auto-maintenance", "--no-write-commit-graph")
+        git(directory, *fetch, "--depth=1", remote, branch, timeout=90)
         commit = git(directory, "rev-parse", "--verify", "refs/heads/upstream^{commit}").decode("ascii").strip()
         if revision is not None and revision != commit:
             # Only trust commits reachable from the named upstream branch. A raw hash
             # fetch alone can also resolve objects from other refs or a GitHub fork.
-            git(directory, "fetch", "--quiet", "--unshallow", "--no-tags", "--no-recurse-submodules",
-                remote, branch, timeout=90)
+            git(directory, *fetch, "--unshallow", remote, branch, timeout=90)
             if git(directory, "cat-file", "-t", revision).strip() != b"commit":
                 raise ValueError("Expected an upstream commit object")
             git(directory, "merge-base", "--is-ancestor", revision, "refs/heads/upstream")

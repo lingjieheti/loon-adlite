@@ -48,16 +48,24 @@ class UpstreamProvenanceTests(unittest.TestCase):
         replacement = b"jd.com\nad-server.invalid @ads"
         _, latest = fixture.git_fixture(jd=replacement, parent=older)
         real_git = sync.git
+        fetches = []
 
         def offline_git(directory, *args, **kwargs):
             if args[0] != "fetch":
                 return real_git(directory, *args, **kwargs)
+            fetches.append(args)
             self.assertEqual(args[-2:], ("https://github.com/v2ray/domain-list-community.git",
                                          "refs/heads/master:refs/heads/upstream"))
             return subprocess.check_output(["git", "-C", directory, *args[:-2], source.as_uri(), args[-1]])
 
         with patch.object(sync, "git", side_effect=offline_git):
             self.assertEqual(sync.snapshot(older), (older, fixtures.SNAPSHOT))
+            self.assertEqual(len(fetches), 2)
+            for mode, args in zip(("--depth=1", "--unshallow"), fetches):
+                with self.subTest(mode=mode):
+                    self.assertIn(mode, args)
+                    self.assertIn("--no-auto-maintenance", args)
+                    self.assertIn("--no-write-commit-graph", args)
             self.assertEqual(sync.snapshot(latest)[1]["jd"], replacement.decode())
             with self.assertRaises(subprocess.CalledProcessError):
                 sync.snapshot(abandoned)
