@@ -7,6 +7,7 @@ from test_suite import ROOT, Rewrite, matches_domain_suffix, read_sections, reje
 
 # Reviewed ad hosts paired with ordinary services from the same app or publisher.
 APP_HOSTS = (
+    (("ad.bwton.com",), ("api.bwton.com", "www.bwton.com", "ossclient.bwton.com")),
     (("adsfile.bssdlbig.kugou.com", "adsfilebssdlbig.ali.kugou.com"),
      ("webfs.yun.kugou.com", "bssdlbig.kugou.com", "ali.kugou.com")),
     (("mobilead.kuwo.cn",), ("www.kuwo.cn", "antiserver.kuwo.cn")),

@@ -1,12 +1,12 @@
 # 常用 App 去广告的覆盖范围
 
-iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 94 个固定广告主机和 5 个上游同步主机，合计 99 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
+iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 95 个固定广告主机和 5 个上游同步主机，合计 100 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
 
 按 App 查看正常业务入口、保留的规则和实机验证边界，请参阅[连接兼容性复核](COMPATIBILITY.md)。
 
 ## 基础去广告
 
-轻量版和懒人版都内置了精选规则，使用其中一份即可。对照秋风 Only.Ads 1.7.9，12 月 12 日的更新在原有 45 个重合主机的基础上补入 15 个，当时两份清单重合 60 个。12 月 13 日因网页视频兼容性撤下 `ads.pubmatic.com` 后，该批保留 14 个。两份清单目前重合 59 个，均已计入上方的 99 个。[12 月 12 日的更新](https://github.com/lingjieheti/loon-adlite/pull/41)
+轻量版和懒人版都内置了精选规则，使用其中一份即可。对照秋风 Only.Ads 1.7.9，12 月 12 日的更新在原有 45 个重合主机的基础上补入 15 个，当时两份清单重合 60 个。12 月 13 日因网页视频兼容性撤下 `ads.pubmatic.com` 后，该批保留 14 个。12 月 20 日加入八维通广告 SDK 的请求主机后，两份清单重合 60 个，均已计入上方的 100 个。[12 月 12 日的更新](https://github.com/lingjieheti/loon-adlite/pull/41)
 
 | 场景 | 12 月 12 日补入且目前仍拦截的完整主机名 |
 | --- | --- |
@@ -119,6 +119,7 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 | 闲鱼 | 共用的 MTOP 业务网关保留原始 HTTPS 连接 | 闲鱼技术团队记录了用 MTOP 拉取消息的机制。同步和异步开屏广告可能再次显示。[闲鱼消息团队技术说明](https://juejin.cn/post/7005836853001748517) |
 | 大众点评 | 按精确主机拦截 ad.api.dianping.com 的独立广告请求。 | 点评 App 网关与桌面网页保留原始 HTTPS 连接，App 开屏与网页城市横幅可能再次显示。[点评网络团队对广告域名的说明](https://tech.meituan.com/2017/03/17/shark-sdk.html) |
 | 高德地图 | 保留阿里妈妈独立开屏广告路径。 | m5.amap.com 同时提供导航接口，此主机保留原始 HTTPS 连接。[导航测量](https://tns.thss.tsinghua.edu.cn/~yangzheng/papers/Zhao-CellTrans-UbiComp2019.pdf) · [开屏规则来源](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partG/AutoNavi.lpx#L27-L36) |
+| 八维通广告 SDK | 拦截发往 `ad.bwton.com` 的广告请求。 | `api.bwton.com`、官网和隐私政策页面沿用原分流。开屏效果取决于客户端配置，乘车码和支付仍待真机验证。[SDK 初始化示例](https://pub.dev/packages/bwt_ad_flutter/versions/0.2.1/example) |
 | 铁路 12306 | 精确拦截专用广告主机。 | 查票、购票和候补入口使用原有连接。[广告规则来源](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/part1/12306.lpx#L14-L22) |
 
 **拼多多搜索**　规则只处理已知 `api.pinduoduo.com/search` 的成功 JSON。混合结果中，卡片须同时具备商品名称、匹配的商品 ID、广告创意 ID、商家 ID 及数值大于零的广告竞价（`ocpcBid`）才会移除。同件商品的自然结果、优惠信息和翻页游标都会保留。若整页都是推广，规则保留原页，避免产生无法继续翻页的空列表。[公开搜索接口与字段](https://github.com/zheng515253/spiderDemo/blob/da58b9332336118e185517fc741d9f72fc1e9452/pddSpider/spiders/pdd_keyword_goods_v8.py#L92-L111) · [搜索路径记录](https://github.com/Reukix/ukix/blob/44daad38c7d9b24379cb969f2a1a89ca49ec3297/Script/Pinduoduo.sgmodule#L27)
@@ -193,7 +194,7 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 
 | App | 已实现的规则 | 适用条件与依据 |
 | --- | --- | --- |
-| 小红书、知乎 | 小红书首页去掉带非空 `ads_info` 对象的广告卡，另拦四台广告素材主机。知乎首页按 `type=feed_advert` 过滤 | 小红书保留仅有商品关联、直播标记的普通条目，知乎保留未知类型。作者自行植入的推广通常没有这类标记。[小红书](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/xiaohongshu_splash_ad_block.plugin#L58-L65) · [知乎](https://github.com/app2smile/rules/blob/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js#L33-L69) |
+| 小红书、知乎 | 小红书首页去掉带非空 `ads_info` 对象的广告卡，另拦六个广告素材主机。知乎首页按 `type=feed_advert` 过滤 | 小红书保留仅有商品关联、直播标记的普通条目，知乎保留未知类型。作者自行植入的推广通常没有这类标记。[小红书](https://github.com/Thelongdarkorg/loon-plugins/blob/2d0443ce1ecec36cf173634e77ba52224efbdc38/xiaohongshu_splash_ad_block.plugin#L58-L65) · [知乎](https://github.com/app2smile/rules/blob/df6366a7024e0b3f0aa3510c5b791eea6f3cba89/js/zhihu.js#L33-L69) |
 | 哔哩哔哩 | App 首页、竖屏推荐和开屏均使用 B 站返回的原始内容，推广卡、横幅和开屏广告可能出现。 | 这三个入口共用 App 的备用播放主机。内嵌版与懒人版已撤下相应复写和主机解密。[播放兼容性与实测](#哔哩哔哩播放排查) |
 | 微信公众号 | 清空已识别的文章广告列表，并同步广告计数。 | 文章阅读数、评论等互动字段保留。[内嵌广告说明](README.md#内嵌广告) |
 | 微博主 App | 关注流的 `statuses` 以及首页、推荐流的 `items` 中，只移除带数值 `is_ad=1` 或精确标签 `mblogtypename="广告"` 的微博。另有原有开屏和素材主机规则。 | 普通微博、文字里出现“广告”的正文和未标记推广继续显示。保留正常微博的顺序及分页字段。[广告标记](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/weibo/weibo_main.js#L140-L155) · [关注流](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/weibo/weibo_main.js#L438-L452) · [首页和推荐](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Scripts/weibo/weibo_main.js#L96-L102) |
