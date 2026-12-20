@@ -24,7 +24,7 @@ jobs:
   validate:
     name: Plugin checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -76,12 +76,31 @@ jobs:
           RELEASE_BASE: ${{ inputs.release_base || github.event.pull_request.base.sha || env.PUSH_BASE }}
         run: python3 -B -m unittest discover -s tests -v
 
-      - name: Test the Safari helpers with simulated pages
+      - name: Test the Safari helpers in Chromium
         run: |
           python3 -m venv "$RUNNER_TEMP/adblock-tests"
           "$RUNNER_TEMP/adblock-tests/bin/python" -m pip install --only-binary=:all: playwright==1.58.0
           "$RUNNER_TEMP/adblock-tests/bin/python" tests/youtube_browser.py
           "$RUNNER_TEMP/adblock-tests/bin/python" tests/web_ads_browser.py
-          "$RUNNER_TEMP/adblock-tests/bin/python" -m playwright install --with-deps webkit
-          YOUTUBE_TEST_BROWSER=webkit "$RUNNER_TEMP/adblock-tests/bin/python" tests/youtube_browser.py
-          WEB_ADS_TEST_BROWSER=webkit "$RUNNER_TEMP/adblock-tests/bin/python" tests/web_ads_browser.py
+
+      - name: Test the Safari helpers in WebKit
+        env:
+          # Microsoft Playwright Python 1.58.0, Noble, linux/amd64.
+          WEBKIT_IMAGE: mcr.microsoft.com/playwright/python:v1.58.0-noble@sha256:cd8493e380df200a471821e2690b710eab8d793dde3c0946fd0a39a961022914
+        run: |
+          wheels="$RUNNER_TEMP/webkit-wheels"
+          "$RUNNER_TEMP/adblock-tests/bin/python" -m pip download \
+            --only-binary=:all: --dest "$wheels" playwright==1.58.0
+          docker run --rm --init --network none --read-only \
+            --user "$(id -u):$(id -g)" --cap-drop ALL --security-opt no-new-privileges \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=768m,mode=1777 \
+            --env HOME=/tmp --env YOUTUBE_TEST_BROWSER=webkit --env WEB_ADS_TEST_BROWSER=webkit \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/repo,readonly" \
+            --mount "type=bind,source=$wheels,target=/wheels,readonly" \
+            --workdir /repo "$WEBKIT_IMAGE" sh -ec '
+              python -m pip install --no-cache-dir --no-index --find-links /wheels \
+                --target /tmp/python-packages playwright==1.58.0
+              export PYTHONPATH=/tmp/python-packages
+              python -B tests/youtube_browser.py
+              python -B tests/web_ads_browser.py
+            '

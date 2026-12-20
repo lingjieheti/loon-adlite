@@ -147,7 +147,7 @@ class Meituan(unittest.TestCase):
         for url in (MAIN, DELIVERY, MINI, *REQUESTS):
             host = urlsplit(url).hostname
             normal.extend([url.replace(host, host + ".example.org"), url.replace("https://", "http://")])
-        blocked = {line.split(",")[1] for line in self.sections["rule"]}
+        blocked = shared.rejected_hosts(self.sections["rule"])
         for url in normal:
             with self.subTest(url=url):
                 self.assertNotIn(urlsplit(url).hostname, blocked)

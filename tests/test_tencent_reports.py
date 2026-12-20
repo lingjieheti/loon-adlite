@@ -2,7 +2,7 @@
 import unittest
 from urllib.parse import urlsplit
 
-from test_suite import ROOT, Rewrite, read_sections
+from test_suite import ROOT, Rewrite, read_sections, rejected_hosts
 
 
 class TencentReports(unittest.TestCase):
@@ -39,7 +39,7 @@ class TencentReports(unittest.TestCase):
             "https://livew.l.qq.com/livemsg?pf=H5&ad=1",
         )
         suite = read_sections(ROOT / "iPad-AdSuite.lpx")
-        blocked = {line.split(",")[1] for line in suite["rule"]}
+        blocked = rejected_hosts(suite["rule"])
         rewrites = [Rewrite.parse(line) for line in suite["rewrite"]]
         for url in urls:
             with self.subTest(url=url):

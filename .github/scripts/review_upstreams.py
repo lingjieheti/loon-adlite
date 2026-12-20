@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
+import time
 from urllib.parse import quote, unquote
 
 
@@ -30,10 +32,25 @@ def repository_fields(repo, queries):
     query = ("query($owner:String!,$name:String!){repository(owner:$owner,name:$name){"
              + " ".join(queries) + "}}")
     owner, name = repo.split("/")
-    response = subprocess.run(
-        ["gh", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name],
-        stdout=subprocess.PIPE, check=True, encoding="utf-8", timeout=45,
-    )
+    command = ["gh", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner, "-f", "name=" + name]
+    for attempt in range(3):
+        try:
+            response = subprocess.run(command, capture_output=True, check=True, encoding="utf-8", timeout=45)
+            break
+        except subprocess.CalledProcessError as error:
+            gateway = re.search(r"^gh: (?:[^\r\n]* \()?HTTP (502|503|504)(?=[\s)]|$)", error.stderr or "", re.M)
+            if not gateway or attempt == 2:
+                if error.stderr:
+                    print(error.stderr.rstrip(), file=sys.stderr)
+                raise
+            reason = "HTTP " + gateway[1]
+        except subprocess.TimeoutExpired:
+            if attempt == 2:
+                raise
+            reason = "45s timeout"
+        delay = 2 ** (attempt + 1)
+        print(f"{repo}: {reason}. Retrying in {delay}s.", file=sys.stderr)
+        time.sleep(delay)
     data = json.loads(response.stdout)["data"]["repository"]
     if not data:
         raise ValueError("upstream repository unavailable")

@@ -1,0 +1,42 @@
+#!name = Apple TV 轻量去广告
+#!desc = 拦截独立广告主机，保留家庭局域网连接，并让苹果推送和 iCloud 服务直连。
+#!author = lingjieheti
+#!system = tvOS
+#!date = 2026-12-01
+
+[General]
+# 家庭局域网、IPv4 链路本地地址和 Bonjour mDNS。
+bypass-tun = 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,224.0.0.251/32,localhost,*.local
+skip-proxy = 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,169.254.0.0/16,localhost,*.local
+
+[Rule]
+# 家庭配件与 Bonjour 的 IPv6 地址。保留主配置的 IPv6 设置。
+IP-CIDR6,fc00::/7,DIRECT,no-resolve
+IP-CIDR6,fe80::/10,DIRECT,no-resolve
+IP-CIDR6,ff02::fb/128,DIRECT,no-resolve
+
+# Apple Push、IDS、CloudKit、iCloud（含中国大陆服务）。
+DOMAIN-SUFFIX,push.apple.com,DIRECT
+DOMAIN-SUFFIX,ess.apple.com,DIRECT
+DOMAIN-SUFFIX,apple-cloudkit.com,DIRECT
+DOMAIN-SUFFIX,icloud.com,DIRECT
+DOMAIN-SUFFIX,icloud.com.cn,DIRECT
+DOMAIN-SUFFIX,icloud.apple.com,DIRECT
+DOMAIN-SUFFIX,icloud-content.com,DIRECT
+DOMAIN-SUFFIX,apzones.com,DIRECT
+
+# 独立广告竞价
+DOMAIN,hbopenbid.pubmatic.com,REJECT
+DOMAIN,grid-bidder.criteo.com,REJECT
+DOMAIN,tlx.3lift.com,REJECT
+
+# 腾讯广告与腾讯视频广告
+DOMAIN,mi.gdt.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,adsmind.apdcdn.tc.qq.com,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+
+# 优酷广告交易与 Tanx 广告投放
+DOMAIN,adx-open-service.youku.com,REJECT
+DOMAIN,yk-ssp.ad.youku.com,REJECT
+DOMAIN,ef-dongfeng.tanx.com,REJECT

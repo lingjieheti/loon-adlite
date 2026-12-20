@@ -21,6 +21,16 @@ BIG_ID = 123456789012345678901234567891
 URL_PATTERN = r"\$\{url\} ~= /((?:\\.|[^/\\])*)/(i?)"
 MIME_PATTERN = r"\$\{response\.header\['Content-Type'\]\} ~= /((?:\\.|[^/\\])*)/(i?)"
 HOST = re.compile(r"(?:[a-z0-9]+(?:-+[a-z0-9]+)*\.)+[a-z]{2,}")
+DJI_SUFFIXES = """
+    dji.com dji.com.cn dji.ink dji.net djiag.com djicdn.com djienterprise.com
+    djigate.com djiits.com djiops.com djiservice.org djivideos.com robomaster.com
+    romo.tech skypixel.com
+""".split()
+DJI_DIRECT = [f"DOMAIN-SUFFIX,{suffix},DIRECT" for suffix in DJI_SUFFIXES]
+TAOBAO_TRANSPORT_HOSTS = ("amdc.m.taobao.com", "msgacs.m.taobao.com", "wss-cntaobao.dingtalk.com")
+TAOBAO_GATEWAYS = ("acs.m.taobao.com", "guide-acs.m.taobao.com", "h5api.m.taobao.com")
+TAOBAO_MESSAGE_HOSTS = TAOBAO_TRANSPORT_HOSTS + TAOBAO_GATEWAYS
+MOBILE_DIRECT = DJI_DIRECT
 
 # Only this reviewed endpoint may receive an inline JSON acknowledgement without upstream I/O.
 WECHAT_IMPRESSION_ACTION = 'response.body.mock("json", `{"ret":0}`, 200)'
@@ -37,8 +47,6 @@ REQUEST_CASE_HEADERS = {PDD_IMAGE_CALLBACK: {"Sec-Fetch-Dest": "image"}}
 REQUEST_CASES = {
     PDD_IMAGE_CALLBACK: "reject_img(200)",
     "https://im-x.jd.com/dsp/np?log=example_1&v=404": "reject_img(200)",
-    ("https://ifs.tanx.com/display_ifs?i=x%42+._-9&p=AAAAAAAAAAAAAAAA%2FBBBBBBBBBBBBBBBBB%3D%3D"
-     "&callback=__jp0"): "reject(404)",
     "https://mp.weixin.qq.com/mp/ad_report?action=see_report&aid=314&tid=demo&seepos=2&report_type=0": "reject_img(200)",
     "https://mp.weixin.qq.com/mp/advertisement_report?action=extra_report&x5=0&f=json": "reject_dict(200)",
     "https://cdn-xyk-app.bankofbeijing.com.cn/cdn/resource/image/advertise/2026/banner.jpg": "reject_img(200)",
@@ -57,7 +65,6 @@ RESPONSE_URLS = (
     ("https://mp.weixin.qq.com/mp/advertisement_report?report_type=1&tid=demo&aid=314&gh_id=&adver_group_id=7"
      "&apurl=https%3A%2F%2Fexample.org&pos_type=1&ad_sign_data=example&devicetype=iOS&clientversion=1&x5=0&f=json"),
     "https://api.pinduoduo.com/search?page=1&q=books",
-    "https://app.bilibili.com/x/v2/splash/list",
     "https://api3-core-c.amemv.com/aweme/v1/feed",
     "https://api3-normal-c.amemv.com/aweme/v2/feed",
     "https://api.amemv.com/aweme/v1/feed",
@@ -74,8 +81,6 @@ RESPONSE_URLS = (
     "https://cards.iqiyi.com/views_search/3.0/search",
     "https://t7z.cupid.iqiyi.com/mixer",
     "https://mp.weixin.qq.com/mp/getappmsgad", "https://mp.weixin.qq.com/mp/getappmsgext",
-    "https://app.bilibili.com/x/v2/feed/index",
-    "https://app.bilibili.com/x/v2/feed/index/story",
 )
 
 
@@ -96,6 +101,21 @@ def read_sections(path):
         else:
             raise ValueError(f"Line outside section in {path.name}: {line}")
     return sections
+
+
+def rejected_host(rule):
+    fields = [field.strip() for field in rule.split(",")]
+    if len(fields) == 3 and fields[0] == "DOMAIN" and fields[2] == "REJECT" and HOST.fullmatch(fields[1]):
+        return fields[1]
+    return None
+
+
+def rejected_hosts(rules):
+    return {host for rule in rules if (host := rejected_host(rule))}
+
+
+def matches_domain_suffix(host, suffixes):
+    return any(host == suffix or host.endswith("." + suffix) for suffix in suffixes)
 
 
 def compile_regex(match):
@@ -169,7 +189,7 @@ class ShoppingAdRequests(unittest.TestCase):
     def setUpClass(cls):
         suite = read_sections(ROOT / "iPad-AdSuite.lpx")
         cls.rules = [Rewrite.parse(line) for line in suite["rewrite"]]
-        cls.blocked_hosts = {line.split(",")[1] for line in suite["rule"]}
+        cls.blocked_hosts = rejected_hosts(suite["rule"])
         cls.mitm_hosts = {host.strip() for line in suite["mitm"]
                           for host in line.partition("=")[2].split(",")}
 
@@ -215,6 +235,7 @@ class AdSuite(unittest.TestCase):
     def test_original_domains_and_inline_rules_are_preserved(self):
         lite = read_sections(ROOT / "iPad-AdLite.lpx")
         self.assertEqual(set(lite), {"rule"})
+        self.assertNotIn("general", self.sections)
         self.assertEqual(lite["rule"], self.sections["rule"])
         self.assertEqual(len(set(lite["rule"])), len(lite["rule"]))
         original_hosts = {
@@ -228,8 +249,8 @@ class AdSuite(unittest.TestCase):
         }
         self.assertTrue({f"DOMAIN,{host},REJECT" for host in original_hosts}.issubset(lite["rule"]))
         inline = read_sections(ROOT / "iPad-InlineAds.lpx")["rewrite"]
-        self.assertEqual(len(inline), 7)
-        self.assertEqual(sum(bool(Rewrite.parse(line).jq) for line in inline), 4)
+        self.assertEqual(len(inline), 4)
+        self.assertEqual(sum(bool(Rewrite.parse(line).jq) for line in inline), 1)
         self.assertTrue(set(inline).issubset(self.sections["rewrite"]))
 
     def test_web_ad_hosts_and_normal_web_traffic(self):
@@ -265,7 +286,7 @@ class AdSuite(unittest.TestCase):
         )
         for name in ("iPad-AdLite.lpx", "iPad-AdSuite.lpx"):
             sections = read_sections(ROOT / name)
-            blocked = {line.split(",")[1] for line in sections["rule"]}
+            blocked = rejected_hosts(sections["rule"])
             rewrites = [Rewrite.parse(line) for line in sections.get("rewrite", [])]
             for host in ("pubads.g.doubleclick.net", "dai.google.com"):
                 for path in paths:
@@ -276,20 +297,17 @@ class AdSuite(unittest.TestCase):
 
     def test_hosts_and_all_rule_entry_points(self):
         self.assertEqual(set(self.sections), {"rule", "rewrite", "mitm"})
-        rejected = []
-        for line in self.sections["rule"]:
-            kind, host, action = line.split(",")
-            self.assertEqual((kind, action), ("DOMAIN", "REJECT"))
-            self.assertIsNotNone(HOST.fullmatch(host))
-            rejected.append(host)
-        self.assertEqual(len(set(rejected)), len(rejected))
+        self.assertEqual(self.sections["rule"][:len(MOBILE_DIRECT)], MOBILE_DIRECT)
+        rejected = self.sections["rule"][len(MOBILE_DIRECT):]
+        blocked = rejected_hosts(rejected)
+        self.assertEqual(len(blocked), len(rejected))
         hostname_line, = self.sections["mitm"]
         key, value = hostname_line.split("=", 1)
         self.assertEqual(key.strip(), "hostname")
         intercepted = [x.strip() for x in value.split(",")]
         self.assertEqual(len(set(intercepted)), len(intercepted))
         self.assertTrue(all(HOST.fullmatch(h) for h in intercepted))
-        self.assertFalse(set(intercepted) & set(rejected))
+        self.assertFalse(set(intercepted) & blocked)
         urls = [*REQUEST_CASES, *RESPONSE_URLS]
         self.assertEqual({urlsplit(u).hostname for u in urls}, set(intercepted))
         for url in urls:
@@ -348,7 +366,7 @@ class AdSuite(unittest.TestCase):
         for url in REQUEST_CASES:
             host = urlsplit(url).hostname
             urls.extend([url.replace(host, host + ".example.org"), url.replace("https://", "http://")])
-        blocked = {line.split(",")[1] for line in self.sections["rule"]}
+        blocked = rejected_hosts(self.sections["rule"])
         for url in urls:
             with self.subTest(url=url):
                 self.assertNotIn(urlsplit(url).hostname, blocked)

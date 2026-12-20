@@ -13,7 +13,7 @@ from sync_ad_hosts import OID, PLUGINS, ROOT, START, read_block
 
 sys.path.insert(0, str(ROOT / "tests"))
 from test_privacy import PROFILES, audit as audit_plugin
-from test_suite import read_sections
+from test_suite import read_sections, rejected_hosts
 
 
 RECORD = "SECURITY-AUDIT.md"
@@ -59,15 +59,28 @@ def sensitive(path):
 
 def metrics(path):
     sections = read_sections(path)
-    hosts = {line.split(",")[1] for line in sections["rule"]}
+    rules = sections["rule"]
+    hosts = rejected_hosts(rules)
+    direct = {line.split(",")[1] for line in rules
+              if line.startswith("DOMAIN-SUFFIX,") and line.endswith(",DIRECT")}
+    exact_direct = {line.split(",")[1] for line in rules
+                    if line.startswith("DOMAIN,") and line.endswith(",DIRECT")}
     text = path.read_text(encoding="utf-8-sig")
     managed = read_block(text)[2] if START in text else set()
     tls = {host.strip() for line in sections.get("mitm", []) for host in line.partition("=")[2].split(",")}
-    return hosts, managed, tls, set(sections.get("rewrite", []))
+    return hosts, managed, tls, set(sections.get("rewrite", [])), direct, exact_direct
 
 
 def delta(old, new):
     return {"新增": sorted(new - old), "移除": sorted(old - new)}
+
+
+def transport_options(path):
+    entries = {}
+    for line in read_sections(path).get("general", []):
+        key, _, values = line.partition("=")
+        entries[key.strip()] = {host.strip() for host in values.split(",")}
+    return entries
 
 
 def run(base, head, managed, report, upstream=None):
@@ -87,20 +100,34 @@ def run(base, head, managed, report, upstream=None):
     for name in PROFILES:
         audit_plugin(ROOT / name)
     suite = ROOT / "iPad-AdSuite.lpx"
-    hosts, generated, tls, rewrites = metrics(suite)
-    lite_hosts, lite_generated, _, _ = metrics(ROOT / "iPad-AdLite.lpx")
-    if (hosts, generated) != (lite_hosts, lite_generated) or any(START not in (ROOT / n).read_text(encoding="utf-8") for n in PLUGINS):
+    transport = transport_options(suite)
+    if transport != transport_options(ROOT / "iPad-AdLite.lpx"):
+        raise ValueError("Subscriptions disagree on network bypass options")
+    hosts, generated, tls, rewrites, direct, exact_direct = metrics(suite)
+    lite_hosts, lite_generated, _, _, lite_direct, lite_exact_direct = metrics(ROOT / "iPad-AdLite.lpx")
+    if (hosts, generated, direct, exact_direct) != (lite_hosts, lite_generated, lite_direct, lite_exact_direct) or any(
+        START not in (ROOT / name).read_text(encoding="utf-8") for name in PLUGINS
+    ):
         raise ValueError("Review both subscription variants: their manual or managed hosts do not agree")
     with TemporaryDirectory() as directory:
         old = Path(directory) / suite.name
         old_bytes = blob(base, suite.name)
         if old_bytes is None:
-            old_hosts, old_tls, old_rewrites = set(), set(), set()
+            old_transport = {}
+            old_hosts, old_tls, old_rewrites, old_direct, old_exact_direct = set(), set(), set(), set(), set()
         else:
             old.write_bytes(old_bytes)
-            old_hosts, _, old_tls, old_rewrites = metrics(old)
+            old_transport = transport_options(old)
+            old_hosts, _, old_tls, old_rewrites, old_direct, old_exact_direct = metrics(old)
+    report["移动端网络选项"] = {
+        key: {"主机": sorted(transport.get(key, set())),
+              **delta(old_transport.get(key, set()), transport.get(key, set()))}
+        for key in sorted(old_transport.keys() | transport.keys())
+    }
     report.update({"手工精确域名数": len(hosts - generated), "自动精确域名数": len(generated),
                    "全部精确域名数": len(hosts), "精确域名变更": delta(old_hosts, hosts),
+                   "直连域名后缀数": len(direct), "直连域名后缀变更": delta(old_direct, direct),
+                   "精确直连域名数": len(exact_direct), "精确直连域名变更": delta(old_exact_direct, exact_direct),
                    "HTTPS 主机数": len(tls), "HTTPS 主机变更": delta(old_tls, tls), "复写条数": len(rewrites),
                    "复写新增行数": len(rewrites - old_rewrites), "复写移除行数": len(old_rewrites - rewrites)})
 

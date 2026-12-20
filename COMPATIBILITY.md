@@ -2,9 +2,21 @@
 
 2026-11-27，以 [大众点评修订后的订阅](https://github.com/lingjieheti/loon-adlite/blob/f9e6f87f53a3a4bf4667f79a90ba432409603409/iPad-AdSuite.lpx) 为基线，核对三个订阅的 82 条精确域名拒绝、41 条懒人版复写和 34 个解密主机，重点比对原始广告规则、业务请求记录及公开技术资料。Loon 的 HTTPS 解密按主机生效。同主机正常请求即使绕过复写，仍可能在设备上解密。下列结果是规则重放和公开样例核验，实际时延、签名请求及客户端重试仍需在 iOS 设备上观测。[Loon 解密说明](https://nsloon.app/docs/MitM/)
 
+## 淘宝消息兼容性调整
+
+轻量版和懒人版都撤下淘宝的三项网络设置及六条精确直连，消息、调度和共享网关交回用户原有配置。两版还撤下两条 Tanx 域名拦截，懒人版另撤下 `ifs.tanx.com` 上的一条曝光复写和该主机的 HTTPS 解密。尚未确定发送失败的原因，消息收发仍待真机复测。[涉及的主机和排查步骤](COVERAGE.md#淘宝站内消息)
+
+目前两版各有 99 条精确广告主机拦截和 15 条大疆域名后缀直连。懒人版现有 28 条复写、22 个解密主机。Apple TV 版和内嵌版保持不变。
+
+12 月 12 日补入的基础广告主机中，现有 [14 个](COVERAGE.md#基础去广告)继续按完整名称拦截。对照中发现外部 Only.Ads 清单含淘宝相关域名和已从本插件撤下的 Tanx 主机。停用外部清单后才能单独判断本插件的表现。测试覆盖消息候选主机、登录、京东图片、微信素材及普通音乐和阅读入口。实际发送结果仍需在开启 Loon 后确认。
+
+## 网页视频播放
+
+Fox Sports Australia 有用户报告启用 AdGuard 后视频无法播放。AdGuard 的 iOS 规则为该站放行 PubMatic 和其他播放器脚本。12 月 13 日起，轻量版和懒人版撤下 `ads.pubmatic.com` 的整域拒绝，该主机的广告请求也可能通过。独立竞价主机 `hbopenbid.pubmatic.com` 继续拦截。这些网站在 iPhone、iPad 上的播放结果仍待实测。[网页规则和第一方脚本](COVERAGE.md#网页广告) · [原始反馈](https://github.com/AdguardTeam/AdguardFilters/issues/247017)
+
 ## 后续补回的广告位
 
-本轮新增五条精确广告主机规则，覆盖猫眼小程序弹窗和横幅、小红书广告图、1RTB 与 Tanx 广告请求。B 站竖屏推荐使用已列名的同一 App 主机，只处理有明确商业字段且混有正常视频的响应。新版懒人版的解密主机数为 24。[新增广告依据](COVERAGE.md#独立投放主机补漏) · [竖屏广告抓包](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146)
+11 月 27 日补入五条精确广告主机规则，覆盖猫眼小程序弹窗和横幅、小红书广告图、1RTB 与 Tanx 广告请求。当时也在 B 站竖屏推荐中筛选带商业标记的卡片。11 月 29 日复核发现该主机兼作备用播放入口，懒人版与内嵌版已撤下含竖屏推荐在内的三条 B 站复写。当时补入的 Tanx 主机已随淘宝消息兼容性调整撤下。[新增广告主机的依据](COVERAGE.md#独立投放主机补漏) · [旧版竖屏卡片样本](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146)
 
 可直接影响业务的候选中，京东曾有拦截共用图片域名导致商品图消失的公开修复，闲鱼开屏素材桶亦用于普通内容视频。飞常准的历史广告主机在两套公开 DNS 中均未解析。本轮补漏按独立广告服务和可识别响应字段取证，原生 App 中仍混在业务响应里的广告覆盖取决于实际投放。[京东商品图记录](https://github.com/Thelongdarkorg/loon-plugins/commit/4f431103128b12ccc3632b9c9b1299b8b933bcd7) · [闲鱼视频架构](https://developer.aliyun.com/article/785838)
 
@@ -12,6 +24,7 @@
 
 | 应用 | 已查证的范围和处理 |
 | --- | --- |
+| 哔哩哔哩 | `app.bilibili.com` 同时承载首页、竖屏推荐、开屏及备用 gRPC 播放请求。撤下该主机的 HTTPS 解密后，这三处广告可能出现。主、备播放入口和音视频 CDN 均沿用原有连接策略。已匿名核对三条公开视频的音视频文件头，iPhone 和 iPad 仍需用实际发生故障的视频复测。[客户端主备入口](https://github.com/sessionhu/bilibili-API-collect/blob/f5263d04570c9dcd1d1554a0c67651c532fe1b6a/grpc_api/readme.md#L10-L16) · [当前与历史播放测试](COVERAGE.md#哔哩哔哩播放排查) |
 | 京东 | 官方文档列出 api.m.jd.com 的登录态关联令牌，新版规则维护者的请求记录显示开屏使用 POST 正文和编码数据。移除了这个共用主机的两条旧版明文复写及解密声明。京媒独立广告、竞价与已核实的网页曝光仍有规则。[京东开发文档](https://opendoc.jd.com/shop/newisv/docs/documents/questionAndAnswer#问题15) · [新版 HAR 记录](https://github.com/zbsdsb/loon-adblock-plugins#为什么京东插件要叫-v2) |
 | 拼多多 | 两台 /api/cappuccino/splash 主机匿名返回 HTTP 200 和空广告数据，旧版直接回 404。撤下该条复写及只为它解密的 api.yangkeduo.com。api.pinduoduo.com 仍处理首页和搜索结果，正常订单、客服和物流路径样例绕过复写，仍在主机解密范围内。[订单及客服样例](https://github.com/Reukix/ukix/blob/44daad38c7d9b24379cb969f2a1a89ca49ec3297/Script/Pinduoduo.sgmodule#L373-L389) |
 | 抖音 | 公开请求记录曾用 aweme.snssdk.com 获取签名播放地址，旧开屏路径与主机组合来自静态分析。撤下该主机的解密，另外三个 amemv.com 主机继续匹配已知开屏和推荐接口。原生直播、支付和当前版本广告命中需实测。[播放请求记录](https://github.com/Evil0ctal/Douyin_TikTok_Download_API/issues/174) · [旧版分析](https://github.com/belcheckyoung/Belcheck-QX-AdBlock/blob/12a4f9a5d21dd7efbf35b6b4d0e7e28889d6d24c/Docs/DouyinAdClean.md#L25-L47) |
@@ -28,7 +41,6 @@
 
 | 应用或入口 | 样例和当前范围 |
 | --- | --- |
-| 哔哩哔哩 | App 首页和开屏使用 app.bilibili.com，其中也有投币等业务。已分离的 API、gRPC 播放与视频 CDN 继续由原连接处理。后续有起播或 App 操作问题时，应从实际命中主机核对这两类流量。[播放兼容修订](https://github.com/lingjieheti/loon-adlite/pull/26) · [客户端业务记录](https://github.com/pskdje/bilibili-API-collect/blob/main/docs/video/action.md) |
 | 微博 | api.weibo.cn 的关注流、推荐流和轻享版广告有精确路径。登录和私信样例不匹配复写，涉及同主机时仍可能解密。[独立客户端记录](https://github.com/Greenleonard/vvebo-fix) |
 | 微博轻享版 | 只在 /2/ad/weibointl 的已知成功 JSON 清空广告数组，与微博共用 api.weibo.cn。当前客户端命中需实测。[覆盖说明](COVERAGE.md#内容和影音) |
 | 酷安 | api.coolapk.com 的两个首页接口只筛选特定赞助卡。已记录的首页初始化请求不匹配复写，仍可能解密。[首页初始化记录](https://github.com/Coolapk-UWP/Coolapk-API-Collect/blob/main/Coolapk-API/%E4%B8%BB%E9%A1%B5/Tab%20%E5%86%85%E5%AE%B9.md) |
@@ -39,7 +51,7 @@
 | 美团外卖 | wmapi.meituan.com 的启动配置及两个独立开屏路径仍参与过滤。下单样例不匹配复写；匿名开屏请求返回 403，无法推断登录后行为。[覆盖及上游字段](COVERAGE.md#美团) |
 | 美团餐饮小程序 | rms.meituan.com 的广告接口匿名返回一项广告，同时同主机提供收银服务。只过滤已核对标识的广告位，收银页不匹配复写，仍可能解密。[广告接口](https://rms.meituan.com/api/v1/rmsmina/c/queryWechatAdvertisement) · [收银服务](https://rms.meituan.com/shouyin/base) |
 | 大众点评 | App 网关、网站及三个共用图床的解密已在上一轮撤下，正常网页和图片样例均可绕过插件。[兼容修订](https://github.com/lingjieheti/loon-adlite/pull/28) |
-| 淘宝 | MTOP 网关及已知消息宿主绕过本插件。手机网页保留只匹配特定广告 JSONP GET 的曝光规则。[消息修订](https://github.com/lingjieheti/loon-adlite/pull/27) |
+| 淘宝 | 消息、网络调度和共享网关沿用原有分流。已撤下网页曝光复写。[排查步骤](COVERAGE.md#淘宝消息排查) · [早期 MTOP 调整](https://github.com/lingjieheti/loon-adlite/pull/27) |
 | 菜鸟 | 淘宝共用 MTOP 网关沿用原连接，已知广告复写已撤下。[菜鸟网关记录](https://github.com/UserC23/cainiao-ads-loon/blob/e6aac018f1a61df72b51a290a4beb99993692b77/CHANGELOG.md#L24-L27) |
 | 闲鱼 | MTOP 交易和消息样例绕过本插件。原开屏广告可能出现。[闲鱼消息团队](https://juejin.cn/post/7005836853001748517) |
 | 山姆 | 官方会员协议、购物网关和图床样例在三个订阅均无命中。其他聚合规则处理共用主机曾有购物车异常记录。[专项排查](COVERAGE.md#大众点评和山姆卡顿排查) |
