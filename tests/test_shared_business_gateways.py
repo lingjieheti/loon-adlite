@@ -1,12 +1,15 @@
 """Protect public business traffic on hosts freed from whole-host decryption."""
 
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 import unittest
 
 from test_suite import ROOT, Rewrite, read_sections, rejected_hosts
 
 
 BUSINESS_URLS = (
+    # P Cloud also returns outstanding parking orders through its advertising API.
+    "https://ad-api.4pyun.com/gate/1.0/adverting/advertising/pull",
+    "https://adimage.bwton.com/zhike/" + quote("八维乐享隐私政策.html"),
     "https://api.m.jd.com/client.action?functionId=isvObfuscator",
     "https://aweme.snssdk.com/aweme/v1/play/",
     "https://tiebac.baidu.com/c/f/pb/page",

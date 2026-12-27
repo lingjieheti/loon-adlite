@@ -11,6 +11,7 @@ class TencentReports(unittest.TestCase):
             "https://rpt.gdt.qq.com/creative_view?example=1",
             "https://sdkreport.e.qq.com/link_event",
             "https://t.gdt.qq.com/conv/sdk/spa/conv",
+            "https://win.gdt.qq.com/win_notice.fcg",
         )
         for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx"):
             sections = read_sections(ROOT / name)
@@ -36,12 +37,15 @@ class TencentReports(unittest.TestCase):
             "https://qzone.qq.com/", "https://h5.qzone.qq.com/report/native",
             "https://push.qq.com/", "https://url.cn/example",
             "https://c.gdt.qq.com/gdt_trace_a.fcg", "https://v.gdt.qq.com/gdt_stats.fcg",
+            "https://c.gdt.qq.com/gdt_click.fcg?example=1", "https://v.gdt.qq.com/gdt_stats.fcg?example=1",
             "https://livew.l.qq.com/livemsg?pf=H5&ad=1",
         )
-        suite = read_sections(ROOT / "iPad-AdSuite.lpx")
-        blocked = rejected_hosts(suite["rule"])
-        rewrites = [Rewrite.parse(line) for line in suite["rewrite"]]
-        for url in urls:
-            with self.subTest(url=url):
-                self.assertNotIn(urlsplit(url).hostname, blocked)
-                self.assertFalse(any(rewrite.matches(url) for rewrite in rewrites))
+        for name in ("iPad-AdSuite.lpx", "iPad-AdLite.lpx"):
+            sections = read_sections(ROOT / name)
+            self.assertEqual("rewrite" in sections, name == "iPad-AdSuite.lpx")
+            blocked = rejected_hosts(sections["rule"])
+            rewrites = [Rewrite.parse(line) for line in sections.get("rewrite", ())]
+            for url in urls:
+                with self.subTest(plugin=name, url=url):
+                    self.assertNotIn(urlsplit(url).hostname, blocked)
+                    self.assertFalse(any(rewrite.matches(url) for rewrite in rewrites))
