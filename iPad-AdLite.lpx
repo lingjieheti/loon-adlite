@@ -1,7 +1,7 @@
 #!name = iPad 轻量去广告
 #!desc = 内置精选基础去广告，仅匹配完整广告主机名。保留大疆直连，淘宝消息和登录沿用原配置。激励广告可能无法领取。
 #!author = lingjieheti
-#!date = 2026-12-20
+#!date = 2026-12-27
 
 [Rule]
 # 大疆服务直连
@@ -81,13 +81,15 @@ DOMAIN,afdconf.baidu.com,REJECT
 # 百度广告
 DOMAIN,dup.baidustatic.com,REJECT
 DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,mobads-logs.baidu.com,REJECT
 DOMAIN,adscdn.baidu.com,REJECT
 DOMAIN,mobads-pre-config.cdn.bcebos.com,REJECT
 
-# QQ 空间与优量汇 · 广告曝光、SDK 事件与设备端转化上报
+# QQ 空间与优量汇 · 广告曝光、SDK 事件、竞胜与转化上报
 DOMAIN,rpt.gdt.qq.com,REJECT
 DOMAIN,sdkreport.e.qq.com,REJECT
 DOMAIN,t.gdt.qq.com,REJECT
+DOMAIN,win.gdt.qq.com,REJECT
 
 # 腾讯广告与腾讯音乐
 DOMAIN,mi.gdt.qq.com,REJECT

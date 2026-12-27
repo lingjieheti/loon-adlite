@@ -1,12 +1,12 @@
 # 常用 App 去广告的覆盖范围
 
-iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 95 个固定广告主机和 5 个上游同步主机，合计 100 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
+iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量版按完整主机名拦截 97 个固定广告主机和 5 个上游同步主机，合计 102 个。两版都保留 15 条大疆域名后缀直连规则。域名规则无需证书。懒人版另有 28 条原生复写，并列出 22 个需要在本机进行 HTTPS 解密的完整主机名。广告主机数会随审核后的上游更新而变化。同一款 App 可能从多个渠道投放广告，规则数量不能换算为拦截率。[当前订阅内容](iPad-AdSuite.lpx) · [大疆直连来源](SOURCES.md#大疆服务直连)
 
 按 App 查看正常业务入口、保留的规则和实机验证边界，请参阅[连接兼容性复核](COMPATIBILITY.md)。
 
 ## 基础去广告
 
-轻量版和懒人版都内置了精选规则，使用其中一份即可。对照秋风 Only.Ads 1.7.9，12 月 12 日的更新在原有 45 个重合主机的基础上补入 15 个，当时两份清单重合 60 个。12 月 13 日因网页视频兼容性撤下 `ads.pubmatic.com` 后，该批保留 14 个。12 月 20 日加入八维通广告 SDK 的请求主机后，两份清单重合 60 个，均已计入上方的 100 个。[12 月 12 日的更新](https://github.com/lingjieheti/loon-adlite/pull/41)
+轻量版和懒人版都内置了精选规则，使用其中一份即可。对照秋风 Only.Ads 1.7.9，12 月 12 日的更新在原有 45 个重合主机的基础上补入 15 个，当时两份清单重合 60 个。12 月 13 日因网页视频兼容性撤下 `ads.pubmatic.com` 后，该批保留 14 个。12 月 20 日加入八维通广告 SDK 的请求主机后，重合数回到 60 个。[12 月 12 日的更新](https://github.com/lingjieheti/loon-adlite/pull/41)
 
 | 场景 | 12 月 12 日补入且目前仍拦截的完整主机名 |
 | --- | --- |
@@ -16,7 +16,9 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 | 番茄小说 | `ads3-normal.zijieapi.com`、`ads3-normal-hl.zijieapi.com`、`ads5-normal.zijieapi.com`、`ads5-normal-hl.zijieapi.com` |
 | 七猫、有道和新浪 | `cdn-ad.wtzw.com`、`ad-sdk-config.youdao.com`、`adbox.sina.com.cn` |
 
-原表 670 条中有 642 个精确域名、13 条 IP 规则、11 条域名后缀和 4 条关键词。后面三类均未引入。`wcp.taobao.com`、`hybrid.miniapp.taobao.com`、`baichuan-sdk.taobao.com`、`baichuan-sdk.alicdn.com` 及 Tanx 相关主机未纳入拦截或解密。京东商品图、拼多多回调和微信素材也没有整域拦截。原有拼多多图片回调仍按路径和请求类型判断。
+12 月 27 日加入百度移动广告日志主机 `mobads-logs.baidu.com` 和腾讯优量汇竞胜通知主机 `win.gdt.qq.com`。两者都在秋风旧版和 1.8.0 中。当前两版各有 62 条完整主机名与 Only.Ads 1.8.0 重合，已计入上方的 102 条。广告画面仍可能出现。[请求样本与来源](SOURCES.md#百度和腾讯广告上报)
+
+秋风 Only.Ads 1.8.0 共 684 条，含 654 个精确域名、13 条 IP 规则、13 条域名后缀和 4 条关键词。筛选时仅考虑完整主机名。`wcp.taobao.com`、`hybrid.miniapp.taobao.com`、`baichuan-sdk.taobao.com`、`baichuan-sdk.alicdn.com` 及 Tanx 相关主机未纳入拦截或解密。京东商品图、拼多多回调和微信素材也没有整域拦截。原有拼多多图片回调仍按路径和请求类型判断。
 
 若同时开启外部清单，它仍可能拒绝这些请求。请先停用独立的「基础去广告」，保留一份插件，再重连 Loon 和重开淘宝。部分广告会保留，依赖广告解锁的内容也可能受影响。[主机来源](SOURCES.md#基础去广告的筛选依据) · [淘宝消息排查](#淘宝消息排查)
 
@@ -50,7 +52,9 @@ iPhone 和 iPad 共用[懒人版订阅](README.md#安装)。懒人版和轻量�
 
 同样按完整域名拦截 `t.gdt.qq.com`。腾讯发布的 iOS 转化 SDK 使用该主机的 `/conv/sdk/spa/conv`，应用通过这条路径从设备上报广告转化。广告主服务器之间的归因回传不经过设备上的 Loon，仍可发生。[腾讯 iOS SDK 接入说明](https://qzonestyle.gtimg.cn/open_proj/gdt_gw/cms/uploads/ios-sdk-v1.4.pdf) · [官方 SDK 下载](https://imgcache.qq.com/qzone/biz/gdt/dev/sdk/ios/release/GDT_iOS_Track_SDK.zip) · [腾讯转化回传说明](https://qzonestyle.gtimg.cn/open_proj/gdt_gw/cms/uploads/conversion-api2-1108-.pdf)
 
-上述三个主机的所有路径均受域名规则约束，包括使用 `?ADTAG=` 的请求。EasyList China 为 `qq.com` 网站列有这项通用放行。插件保留聊天、推送、登录和支付的共用主机，以及有具体路径放行记录的 `c.gdt.qq.com`、`v.gdt.qq.com`。广告主配置的第三方点击监测仍可能生效。[网页放行规则](https://github.com/easylist/easylistchina/blob/560a345168f36ca2bfbbf3280b0037451d6e3c80/easylistchina.txt#L15813-L15820) · [点击与统计路径的例外](https://github.com/xinggsf/Adblock-Plus-Rule/blob/65eb7d27b0716e6c92c9fddb8bc316aadc048e75/rule.txt#L264-L265) · [腾讯关于点击监测的说明](https://tencentads.com/Faqlist/Detail/397)
+腾讯优量汇在广告竞价胜出后可向 `win.gdt.qq.com/win_notice.fcg` 回传结果。两版均拦截该主机。[竞胜接口说明](SOURCES.md#百度和腾讯广告上报)
+
+上述四个上报主机的所有路径均受域名规则约束，包括使用 `?ADTAG=` 的请求。EasyList China 为 `qq.com` 网站列有这项通用放行。插件保留聊天、推送、登录和支付的共用主机，以及有具体路径放行记录的 `c.gdt.qq.com`、`v.gdt.qq.com`。广告主配置的第三方点击监测仍可能生效。[网页放行规则](https://github.com/easylist/easylistchina/blob/560a345168f36ca2bfbbf3280b0037451d6e3c80/easylistchina.txt#L15813-L15820) · [点击与统计路径的例外](https://github.com/xinggsf/Adblock-Plus-Rule/blob/65eb7d27b0716e6c92c9fddb8bc316aadc048e75/rule.txt#L264-L265) · [腾讯关于点击监测的说明](https://tencentads.com/Faqlist/Detail/397)
 
 ## 独立投放主机补漏
 
