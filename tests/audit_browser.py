@@ -93,6 +93,26 @@ class AuditBrowser(unittest.TestCase):
             self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
             self.assertEqual(p.evaluate("document.querySelector('.details').scrollWidth <= document.querySelector('.details').clientWidth"), True)
 
+    def test_source_navigation_across_sizes(self):
+        p = self.p
+        p.set_viewport_size({"width": 1440, "height": 900})
+        side = p.locator("#sources")
+        self.assertTrue(side.is_visible())
+        p.select_option("#kind", "规则集")
+        self.assertEqual(side.locator('[value=""] span').inner_text(), "11")
+        side.locator('[value="Repcz"]').click()
+        self.assertEqual(p.input_value("#source"), "Repcz")
+        self.assertEqual(p.locator("#records tr").count(), 1)
+        p.set_viewport_size({"width": 375, "height": 812})
+        self.assertFalse(side.is_visible())
+        self.assertEqual(p.input_value("#source"), "Repcz")
+        p.select_option("#source", "")
+        p.set_viewport_size({"width": 1440, "height": 900})
+        self.assertEqual(side.locator('[aria-pressed=true]').get_attribute("value"), "")
+        self.assertEqual(p.locator("#records tr").count(), 11)
+        p.click("#reset")
+        self.assertEqual(side.locator('[value=""] span').inner_text(), "1,013")
+
     def test_without_scripts(self):
         p = self.browser.new_page(java_script_enabled=False)
         try:
