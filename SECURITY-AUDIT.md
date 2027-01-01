@@ -24,6 +24,10 @@
 
 每次更新都在必需的 `Plugin checks` 中对照基线检查订阅和权限，并将本次结果写入 GitHub Actions 的运行摘要。自动更新额外检查确切的候选提交，只允许两个订阅的指定域名区变化。更改手工规则、脚本、同步程序或发布流程时，提交须附一条新的审计记录，写明范围、风险和验证。安全检查或回归测试失败会阻止此次发布。[发布检查](https://github.com/lingjieheti/loon-adlite/actions/workflows/check-plugins.yml) · [审计程序](.github/scripts/audit_release.py)
 
+### 2027-01-01 · 哔哩哔哩与菜鸟资料链接
+
+两个原上游仓库已无法公开读取。哔哩哔哩的来源改用可读取的固定规则、历史回归和播放排查。菜鸟的共享网关引用改用仍可读取的固定历史规则及本项目的网关回退记录。复核程序继续报告无法读取的来源。四份订阅和两份网页助手均与基线逐字节一致。历史规则与离线样例的结论仍限于当时记录的接口和匹配条件。[来源说明](SOURCES.md) · [覆盖说明](COVERAGE.md)
+
 ### 2026-12-27 · 百度移动广告日志与腾讯优量汇竞胜通知
 
 - 范围：两份移动订阅各增加 `mobads-logs.baidu.com`、`win.gdt.qq.com` 两条精确拒绝规则，文件各增加 65 字节。两版各有 97 个手工主机、5 个受管主机和 15 条大疆直连。懒人版保留 22 个解密主机和 28 条复写。[来源与样本](SOURCES.md#百度和腾讯广告上报)
@@ -110,13 +114,13 @@
 
 ### 2026-11-29 · 哔哩哔哩 App 备用播放和竖屏预加载
 
-- 范围：懒人版与内嵌版移除 `app.bilibili.com` 的 HTTPS 解密及其首页、竖屏推荐、开屏三条 JSON 复写。B 站客户端协议资料将它列为备用 gRPC 主机。匿名访问竖屏相关推荐也返回了带视频跳转地址及播放参数的普通卡片。[客户端主机说明](https://github.com/sessionhu/bilibili-API-collect/blob/f5263d04570c9dcd1d1554a0c67651c532fe1b6a/grpc_api/readme.md#L10-L16) · [iOS 预加载记录](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L222-L251)
+- 范围：懒人版与内嵌版移除 `app.bilibili.com` 的 HTTPS 解密及其首页、竖屏推荐、开屏三条 JSON 复写。B 站客户端协议资料将它列为备用 gRPC 主机。匿名访问竖屏相关推荐也返回了带视频跳转地址及播放参数的普通卡片。[客户端主机说明](https://github.com/sessionhu/bilibili-API-collect/blob/f5263d04570c9dcd1d1554a0c67651c532fe1b6a/grpc_api/readme.md#L10-L16) · [备用播放排查](https://github.com/lingjieheti/loon-adlite/pull/32)
 - 风险：三处广告可能重新出现。Loon 按主机决定 HTTPS 解密范围。移除该主机后，本插件不再介入其连接，设备现有代理策略仍负责选路。多插件配置中，其他模块可能单独请求解密。[Loon 解密说明](https://nsloon.app/docs/MitM/)
 - 验证：将备用播放、竖屏预加载及三份已发布订阅纳入路由回归。相同断言能检出旧版的主机解密。桌面匿名对照中，三条公开稿件的播放接口均返回业务码 0，六个音视频样本均返回 HTTP 206 及 MP4 文件头；其中两条在 Chromium 中出现实际播放进度和非零视频宽度。这些观测不包含 iPhone 或 iPad 原生 App 实测。[回归测试](tests/test_bilibili_playback.py)
 
 ### 2026-11-27 · 补回独立广告投放与竖屏推荐过滤
 
-- 范围：轻量版和懒人版增加五条完整广告主机规则，覆盖 1RTB、Tanx、猫眼小程序与小红书。懒人版和内嵌版增加同一条哔哩哔哩竖屏推荐 JSON 复写，只使用现有解密主机。[独立投放来源](COVERAGE.md#独立投放主机补漏) · [竖屏抓包](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146)
+- 范围：轻量版和懒人版增加五条完整广告主机规则，覆盖 1RTB、Tanx、猫眼小程序与小红书。懒人版和内嵌版增加同一条哔哩哔哩竖屏推荐 JSON 复写，只使用现有解密主机。[独立投放来源](COVERAGE.md#独立投放主机补漏) · [上游竖屏规则](https://github.com/fmz200/wool_scripts/blob/7bc19e8b57b4a67ecefade790574472de69074d0/Loon/plugin/split/partB/bilibili.lpx#L53-L54) · [历史离线回归](https://github.com/lingjieheti/loon-adlite/blob/bd6db080112550fcee34c429a1b8a407673ce1e2/tests/test_inline.py#L118-L141)
 - 风险：涉及广告 SDK 的主动激励可能无法领取。竖屏筛选需要在本机解析匹配路径的 JSON，只有同页同时存在正常竖屏视频和明确广告时才修改列表，从而保留整页广告或未知响应的原分页行为。当前 App 的实际命中率和加载耗时仍待真机对照。
 - 验证：两条 1RTB 广告路径匿名返回 204，猫眼广告位返回带明确信息的 JSON。用抓包字段构造六卡混排并运行实际 jq，移除两张明确广告，保留四项其余内容和完整分页。另用三种错误状态、未知响应及可能是全广告页的样本验证保留，并核对普通购票、发消息、导航、商品图和视频接口保持原路由。[规则回归](tests/test_inline.py) · [业务主机检查](tests/test_app_ad_resources.py)
 
@@ -135,7 +139,7 @@
 ### 2026-11-26 · 淘宝和闲鱼消息兼容性
 
 - 范围：从懒人版移除 guide-acs.m.taobao.com 和 acs.m.goofish.com 的 HTTPS 解密声明，以及三条依赖这两台网关的淘宝、菜鸟和闲鱼广告复写。淘宝网页轮播曝光和独立广告主机继续按原规则过滤。[Loon 按主机解密说明](https://nsloon.app/docs/MitM/)
-- 风险：旧版需要解密共用业务网关上的请求，淘宝 App 开屏、菜鸟这处投放和闲鱼同步或异步开屏的广告可能重新出现。公开记录支持缩小网关解密范围，用户设备上淘宝消息收不到的具体原因仍待确认。[菜鸟 App 网关记录](https://github.com/UserC23/cainiao-ads-loon/blob/e6aac018f1a61df72b51a290a4beb99993692b77/CHANGELOG.md#L24-L27) · [闲鱼消息团队技术说明](https://juejin.cn/post/7005836853001748517)
+- 风险：旧版需要解密共用业务网关上的请求，淘宝 App 开屏、菜鸟这处投放和闲鱼同步或异步开屏的广告可能重新出现。公开记录支持缩小网关解密范围，用户设备上淘宝消息收不到的具体原因仍待确认。[菜鸟历史规则](https://fastly.jsdelivr.net/gh/UserC23/cainiao-ads-loon@36871d7ca03f3b8cd2fb69e9167e071c4d7e48df/CainiaoAds.plugin) · [网关回退记录](https://github.com/lingjieheti/loon-adlite/pull/27) · [闲鱼消息团队技术说明](https://juejin.cn/post/7005836853001748517)
 - 验证：用原有规则解析器重放三个订阅的网关、消息和推送样例。旧版懒人版命中六个共享网关解密样例，修订后这些请求均不命中插件的解密、拒绝或复写。京东、微信、微博、知乎和拼多多的抽样业务请求均不命中拒绝或复写。iOS 上淘宝消息页和锁屏通知待分别复测。[离线测试](tests/test_shopping_apps.py) · [排查步骤](COVERAGE.md#淘宝消息排查)
 
 ### 2026-11-23 · 哔哩哔哩播放兼容性

@@ -16,7 +16,7 @@ Fox Sports Australia 有用户报告启用 AdGuard 后视频无法播放。AdGua
 
 ## 后续补回的广告位
 
-11 月 27 日补入五条精确广告主机规则，覆盖猫眼小程序弹窗和横幅、小红书广告图、1RTB 与 Tanx 广告请求。当时也在 B 站竖屏推荐中筛选带商业标记的卡片。11 月 29 日复核发现该主机兼作备用播放入口，懒人版与内嵌版已撤下含竖屏推荐在内的三条 B 站复写。当时补入的 Tanx 主机已随淘宝消息兼容性调整撤下。[新增广告主机的依据](COVERAGE.md#独立投放主机补漏) · [旧版竖屏卡片样本](https://github.com/UserC23/bilibili-ads-loon/blob/38ad51c6bef2be64625b7a86e9bf8aac44a4119a/docs/analysis.md#L137-L146)
+11 月 27 日补入五条精确广告主机规则，覆盖猫眼小程序弹窗和横幅、小红书广告图、1RTB 与 Tanx 广告请求。当时也在 B 站竖屏推荐中筛选带商业标记的卡片。11 月 29 日复核发现该主机兼作备用播放入口，懒人版与内嵌版已撤下含竖屏推荐在内的三条 B 站复写。当时补入的 Tanx 主机已随淘宝消息兼容性调整撤下。[新增广告主机的依据](COVERAGE.md#独立投放主机补漏) · [历史竖屏回归](https://github.com/lingjieheti/loon-adlite/blob/bd6db080112550fcee34c429a1b8a407673ce1e2/tests/test_inline.py#L118-L141)
 
 可直接影响业务的候选中，京东曾有拦截共用图片域名导致商品图消失的公开修复，闲鱼开屏素材桶亦用于普通内容视频。飞常准的历史广告主机在两套公开 DNS 中均未解析。本轮补漏按独立广告服务和可识别响应字段取证，原生 App 中仍混在业务响应里的广告覆盖取决于实际投放。[京东商品图记录](https://github.com/Thelongdarkorg/loon-plugins/commit/4f431103128b12ccc3632b9c9b1299b8b933bcd7) · [闲鱼视频架构](https://developer.aliyun.com/article/785838)
 
@@ -52,7 +52,7 @@ Fox Sports Australia 有用户报告启用 AdGuard 后视频无法播放。AdGua
 | 美团餐饮小程序 | rms.meituan.com 的广告接口匿名返回一项广告，同时同主机提供收银服务。只过滤已核对标识的广告位，收银页不匹配复写，仍可能解密。[广告接口](https://rms.meituan.com/api/v1/rmsmina/c/queryWechatAdvertisement) · [收银服务](https://rms.meituan.com/shouyin/base) |
 | 大众点评 | App 网关、网站及三个共用图床的解密已在上一轮撤下，正常网页和图片样例均可绕过插件。[兼容修订](https://github.com/lingjieheti/loon-adlite/pull/28) |
 | 淘宝 | 消息、网络调度和共享网关沿用原有分流。已撤下网页曝光复写。[排查步骤](COVERAGE.md#淘宝消息排查) · [早期 MTOP 调整](https://github.com/lingjieheti/loon-adlite/pull/27) |
-| 菜鸟 | 淘宝共用 MTOP 网关沿用原连接，已知广告复写已撤下。[菜鸟网关记录](https://github.com/UserC23/cainiao-ads-loon/blob/e6aac018f1a61df72b51a290a4beb99993692b77/CHANGELOG.md#L24-L27) |
+| 菜鸟 | 淘宝共用 MTOP 网关沿用原连接，已知广告复写已撤下。[菜鸟历史规则](https://fastly.jsdelivr.net/gh/UserC23/cainiao-ads-loon@36871d7ca03f3b8cd2fb69e9167e071c4d7e48df/CainiaoAds.plugin) · [网关回退记录](https://github.com/lingjieheti/loon-adlite/pull/27) |
 | 闲鱼 | MTOP 交易和消息样例绕过本插件。原开屏广告可能出现。[闲鱼消息团队](https://juejin.cn/post/7005836853001748517) |
 | 山姆 | 官方会员协议、购物网关和图床样例在三个订阅均无命中。其他聚合规则处理共用主机曾有购物车异常记录。[专项排查](COVERAGE.md#大众点评和山姆卡顿排查) |
 | 快递 100 | 拼多多联盟回调仅限 GET 且浏览器明确标为图片。运单、网页导航和普通请求样例绕过复写。[联盟覆盖](COVERAGE.md#短视频和购物广告监测) |
