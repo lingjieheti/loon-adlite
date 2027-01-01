@@ -7,24 +7,24 @@
   <title>Loon 去广告插件逐项核查</title>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg:#f4f7f8; --paper:#fff; --ink:#142c35; --muted:#50656d; --link:#006963;
-      --line:#dce5e8; --field:#b7c8cd; --soft:#f4f8f9; --accent:#006c63; --hint:#e2f5ef;
-      --warn:#93460d; --focus:#00796d; --halo:rgba(13,59,71,.06);
+      color-scheme:light dark;
+      --bg:#f2f4f8; --paper:#fff; --ink:#191b22; --muted:#626875; --link:#005abe;
+      --line:#e2e5eb; --field:#d6dce5; --soft:#f3f5f8; --accent:#00694f; --hint:#dcf4ed;
+      --warn:#9c4b00; --focus:#006edb; --rail:#e6ebf2; --active:#fff; --tint:#087e69;
     }
     @media (prefers-color-scheme:dark) {
       :root {
-        --bg:#0c151b; --paper:#13232b; --ink:#e5eff2; --muted:#abc1c8; --link:#78e1cb;
-        --line:#2d424c; --field:#536c77; --soft:#1a2e37; --accent:#74e2c7; --hint:#143e3e;
-        --warn:#ffd295; --focus:#6ee7cb; --halo:transparent;
+        --bg:#16171a; --paper:#232428; --ink:#f3f4f8; --muted:#b7bdc9; --link:#84bfff;
+        --line:#393b42; --field:#51555f; --soft:#2c2e34; --accent:#63debd; --hint:#153d35;
+        --warn:#ffbd78; --focus:#81c3ff; --rail:#24262c; --active:#41434a; --tint:#4bd5b4;
       }
     }
     * {box-sizing:border-box}
-    html {font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);scroll-padding-top:1rem}
-    body {max-width:1216px;margin:0 auto;padding:0 clamp(14px,4vw,48px) 36px}
+    html {font:100%/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);scroll-padding-top:1rem}
+    body {max-width:1550px;margin:0 auto;padding:0 clamp(18px,3.2vw,48px) 36px}
     h1,h2,p {margin:0}
-    h1,h2,.brand {line-height:1.3;letter-spacing:-.025em}
-    h1 {font-size:clamp(1.5rem,3.2vw,2.14rem);font-weight:680}
+    h1,h2,.brand {line-height:1.28;letter-spacing:-.025em}
+    h1 {font-size:clamp(1.62rem,2.6vw,2.1rem);font-weight:720}
     h2 {font-size:1.2rem}
     a {color:var(--link);text-underline-offset:.22em}
     a:hover {text-decoration-thickness:2px}
@@ -32,49 +32,87 @@
     svg {display:block;flex:none}
     [hidden] {display:none!important}
     .sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
-    .masthead,.brand,nav,.hero,.group,.meta,.tools,.pager,.search,.tabs,footer {display:flex;align-items:center}
-    .masthead,.hero,.meta,.pager,footer {justify-content:space-between}
-    .masthead {height:74px;gap:12px}
-    .brand {gap:10px;font-size:1.24rem;font-weight:700;color:var(--ink);text-decoration:none}
+    .masthead,.brand,nav,.meta,.tools,.pager,.search,.tabs,footer {display:flex;align-items:center}
+    .masthead,.meta,.pager,footer {justify-content:space-between}
+    .masthead {min-height:76px;gap:12px}
+    .brand {gap:10px;font-size:1.22rem;font-weight:690;color:var(--ink);text-decoration:none}
     nav {gap:24px;font-size:.9rem}
-    nav a,footer a {color:var(--muted);text-decoration:none}
+    nav a,footer a {color:var(--muted);text-decoration:none;display:flex;align-items:center;min-height:44px}
     nav a:hover,footer a:hover,.details a:hover,.summary a:hover {color:var(--accent);text-decoration:underline}
-    .hero {padding:27px clamp(22px,3vw,38px);gap:22px;border-radius:20px;color:#fff;background:linear-gradient(110deg,#112c39 0%,#103c46 55%,#114d4c 100%);box-shadow:0 4px 14px var(--halo)}
-    .hero time {display:flex;align-items:center;gap:7px;font-size:.82rem;color:#ace8db;letter-spacing:.035em;margin-bottom:7px}
-    .hero p {max-width:31rem;margin-top:10px;font-size:.89rem;color:#ceebed}
-    .group {gap:20px;flex:none;font-variant-numeric:tabular-nums}
-    .ring {position:relative;display:grid;place-items:center;width:120px;height:120px}
-    .ring svg {position:absolute;inset:0;transform:rotate(-90deg)}
-    .ring b {text-align:center;font-size:1.25rem;line-height:1.25}
-    .ring span {display:block;color:#ceebed;font-size:.75rem;font-weight:400;margin-top:5px}
-    .legend {display:grid;grid-template-columns:max-content 4.5em;gap:8px 18px;font-size:.88rem;color:#d8eeee;margin:0}
-    .legend dt {display:flex;align-items:center;gap:9px}
-    .legend dd {margin:0;text-align:right;font-weight:600;color:white;font-size:1.04rem}
-    .legend dt:first-child,.legend dd:nth-child(2) {border-bottom:1px solid #ffffff35;padding-bottom:8px}
-    .legend dt:first-child {margin-right:-18px}
-    .dot {width:9px;height:9px;background:#7ce4c8;border-radius:50%;display:inline-block}
-    .dot.warm {background:#f2c17c}
-    section {background:var(--paper);border:1px solid var(--line);border-radius:18px;margin-top:22px;box-shadow:0 4px 14px var(--halo)}
+    .hero {display:flex;align-items:center;justify-content:space-between;gap:30px;padding:20px 4px 24px}
+    .hero time {display:flex;align-items:center;gap:6px;font-size:.83rem;color:var(--muted);margin-bottom:7px}
+    .hero p {max-width:34rem;margin-top:9px;font-size:.92rem;color:var(--muted);text-wrap:pretty}
+    .group {min-width:17rem;flex:0 0 32%;font-variant-numeric:tabular-nums}
+    .ratio {display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+    .ratio strong {font-size:1.38rem;letter-spacing:-.025em;color:var(--accent)}
+    .meter {height:9px;background:var(--rail);border-radius:20px;display:flex;gap:3px;overflow:hidden;margin:9px 0}
+    .meter::before,.meter::after {content:"";border-radius:4px}
+    .meter::before {flex:759;background:var(--tint)}
+    .meter::after {flex:254;background:#eba44b}
+    .legend {display:flex;justify-content:space-between;gap:6px;font-size:.84rem;color:var(--muted)}
+    .legend b {color:var(--ink);font-weight:600}
+    .dot {width:8px;height:8px;margin-right:6px;background:var(--tint);border-radius:50%;display:inline-block}
+    .dot.warm {background:#eba44b}
+    .sources {display:none}
+    main {min-width:0}
+    section {background:var(--paper);border:1px solid var(--line);border-radius:20px;margin-top:18px;box-shadow:0 2px 4px #11192e03}
+    #results {margin-top:0}
+    @media screen and (min-width:76rem) {
+      body {display:grid;grid-template-columns:235px minmax(0,1fr);column-gap:clamp(25px,3vw,48px);padding:0 3vw 0 0}
+      .masthead {
+        position:sticky;top:0;max-height:100vh;height:100dvh;overflow:auto;grid-row:1/3;
+        padding:32px 14px 24px 22px;flex-direction:column;align-items:stretch;justify-content:flex-start;
+        background:linear-gradient(155deg,var(--hint),transparent 20rem),var(--rail);
+        border-right:1px solid var(--line);gap:32px
+      }
+      .brand {padding-left:10px}
+      .sources,nav {display:grid;gap:3px}
+      nav {margin-top:auto;gap:0}
+      nav a,.sources button {justify-content:flex-start;gap:10px;padding:10px 12px;border-radius:11px}
+      .sources h2 {font-weight:600;font-size:.81rem;color:var(--muted);padding:0 12px 9px}
+      .sources button {display:flex;align-items:center;font-size:.92rem;border:none;background:transparent;min-height:44px;text-align:left}
+      .sources button span {margin-left:auto;font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--muted)}
+      .sources button svg {color:var(--accent)}
+      .sources button:hover,nav a:hover {background:var(--soft)}
+      .sources button[aria-pressed=true] {color:var(--accent);background:var(--active);font-weight:640;box-shadow:0 1px 4px #16283310}
+      .hero {padding-block:31px}
+      .meta {row-gap:14px}
+      footer {grid-column:2}
+    }
+    @media screen and (max-width:75.99rem) {
+      body {max-width:1128px}
+      nav svg {display:none}
+      .masthead {border-bottom:1px solid var(--line)}
+    }
     .meta {padding:18px 22px 0;gap:14px;flex-wrap:wrap}
     .title,.step {display:flex;align-items:center;gap:12px}
-    .step {gap:5px}
-    .step button {padding:0;display:grid;place-items:center;width:34px;min-height:34px;border-color:var(--line)}
+    .step {gap:4px}
+    .step button {padding:0;display:grid;place-items:center;width:44px;min-height:44px;border:0;background:var(--soft);border-radius:50%}
     .step button:hover:not(:disabled) {background:var(--hint)}
-    .step button:disabled {opacity:.38}
-    .meta h2 {display:flex;align-items:baseline;gap:11px}
-    output,.note,footer,.foot {color:var(--muted);font-size:.84rem;font-weight:400;letter-spacing:0}
-    .tabs {gap:4px;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:4px}
-    button,select,input {color:var(--ink);font:inherit;background:var(--paper);border:1px solid var(--field);border-radius:9px;min-height:42px;padding:7px 12px;min-width:0}
+    .step button:disabled {opacity:.42}
+    .meta h2 {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 11px}
+    output,.note,footer,.foot {color:var(--muted);font-size:.86rem;font-weight:400;letter-spacing:0}
+    .tabs {gap:3px;background:var(--soft);border-radius:14px;padding:3px}
+    button,select,input {color:var(--ink);font:inherit;background:var(--paper);border:1px solid var(--field);border-radius:11px;min-height:44px;padding:7px 12px;min-width:0}
     button,select {cursor:pointer}
     button:hover:not(:disabled),select:hover {border-color:var(--accent);color:var(--accent)}
-    button:disabled {cursor:default;opacity:.5}
-    .tabs button {display:inline-flex;justify-content:center;gap:6px;align-items:center;color:var(--muted);border:0;background:transparent;padding:5px 13px;min-height:34px;font-size:.875rem;border-radius:7px}
-    .tabs button[aria-pressed=true] {background:var(--paper);color:var(--accent);box-shadow:0 1px 5px rgba(3,44,51,.12);font-weight:620}
-    .tabs span {font-size:.78rem;font-variant-numeric:tabular-nums}
-    .tools {gap:10px;padding:16px 22px 19px;font-size:.9rem;flex-wrap:wrap}
+    button:active:not(:disabled) {opacity:.75}
+    button:disabled {cursor:default;opacity:.55}
+    .tabs button {display:inline-flex;justify-content:center;gap:6px;align-items:center;color:var(--muted);border:0;background:transparent;padding:5px 14px;min-height:38px;font-size:.9rem;border-radius:11px}
+    .tabs button[aria-pressed=true] {background:var(--active);color:var(--ink);box-shadow:0 1px 4px #0c1a3530;font-weight:640}
+    .tabs span {font-size:.8rem;font-variant-numeric:tabular-nums}
+    .tools {gap:10px;padding:16px 22px 14px;font-size:.92rem;flex-wrap:wrap}
     .search {flex:1 1 220px;position:relative;min-width:0}
-    .search input {width:100%;padding:7px 34px 7px 40px}
+    .search input {width:100%;padding:7px 34px 7px 40px;background:var(--soft);border-color:transparent}
     .search svg {position:absolute;left:13px;color:var(--muted);pointer-events:none}
+    .details tbody th a {color:var(--ink)}
+    .details tbody th a::after {color:var(--muted)}
+    @media (prefers-contrast:more) { :root {--muted:var(--ink);--field:var(--ink);--line:var(--ink)} }
+    @media (forced-colors:active) {
+      button[aria-pressed=true] {outline:2px solid Highlight;outline-offset:-4px}
+      .meter {display:none}
+    }
+
     input::placeholder {color:var(--muted);opacity:1}
     kbd {position:absolute;right:10px;color:var(--muted);background:var(--soft);font:.8rem/1.5 monospace;border:1px solid var(--line);border-radius:4px;padding:0 6px;pointer-events:none}
     input:not(:placeholder-shown)~kbd,input:focus~kbd {display:none}
@@ -90,6 +128,8 @@
     tbody th {font-weight:600}
     tbody tr:hover,tbody tr:focus-within {background:var(--soft)}
     .details a,.summary a {text-decoration:none}
+    .details a {display:inline-block;padding-block:6px;margin-block:-6px;overflow-wrap:anywhere;max-width:100%}
+    .details a:hover {color:var(--link);text-decoration:underline}
     .details a::after {content:"\00a0↗";font-size:.8rem;font-weight:400}
     small {display:block;color:var(--muted);font-size:.78rem;font-weight:400;overflow-wrap:anywhere;margin-top:3px}
     .details td:nth-child(4) {color:var(--accent);white-space:nowrap;font-size:.84rem}
@@ -98,7 +138,7 @@
     tr[data-ok="0"] .num {color:var(--muted)}
     .pager {padding:16px 22px;gap:14px;color:var(--muted);font-size:.85rem;flex-wrap:wrap}
     .pager div,.pager label {display:flex;align-items:center;gap:9px}
-    .pager :is(select,button) {min-height:38px;padding:5px 10px}
+    .pager :is(select,button) {min-height:44px;padding:5px 10px}
     .empty {padding:44px 16px;text-align:center;border-top:1px solid var(--line)}
     .empty p {color:var(--muted);font-size:.9rem;margin:5px auto 18px}
     .explain {padding:24px}
@@ -112,7 +152,6 @@
     footer {padding:24px 3px;gap:12px}
     footer a {white-space:nowrap}
     @media screen and (max-width:970px) {
-      .ring {display:none}
       .tools {display:grid;grid-template-columns:1fr 1fr 1fr auto}
       .search {grid-column:1/-1}
       .details th:first-child {width:28%}
@@ -145,25 +184,24 @@
     }
     @media screen and (max-width:690px) {
       body {padding-inline:12px}
-      .masthead {height:62px;padding:0 3px}
       nav {font-size:.82rem;gap:14px}
       .brand {font-size:1.08rem;gap:7px}
       .brand svg {width:29px}
-      .hero {display:block;padding:20px 18px;border-radius:16px}
-      .hero p {font-size:.84rem;margin-top:7px}
-      .legend {display:flex;align-items:stretch;flex-direction:column;flex-wrap:wrap;height:63px;gap:0;width:100%;border-top:1px solid #ffffff35;margin-top:14px;padding-top:10px}
-      .legend dt,.legend dd {display:block;text-align:left;width:33.3333%;font-size:.78rem;line-height:1.4}
-      .legend dd {font-size:1.2rem}
-      .legend dt:first-child,.legend dd:nth-child(2) {border:0;margin:0;padding:0}
+      .hero {display:block;padding:18px 5px 20px}
+      .hero p {font-size:.87rem;margin-top:6px}
+      .group {margin-top:14px;min-width:0}
+      .ratio {font-size:.91rem}
+      .ratio strong {font-size:1.1rem}
+      .meter {height:7px;margin:6px 0}
+      .legend {font-size:.81rem}
       .dot {width:7px;height:7px;margin-right:5px}
-      section {margin-top:14px;border-radius:15px}
+      section {margin-top:14px;border-radius:16px}
       .meta,.tools,.pager,.explain {padding-inline:14px}
       .meta {padding-top:12px;gap:9px}
       .title {width:100%;gap:4px;justify-content:space-between}
-      .step button {width:39px;min-height:39px}
       .meta h2 {gap:8px}
       .tabs {display:grid;grid-template-columns:repeat(3,auto);width:100%;gap:2px}
-      .tabs button {font-size:.84rem;min-height:38px;gap:5px;padding:4px 0}
+      .tabs button {font-size:.88rem;min-height:44px;gap:5px;padding:4px 0}
       .tabs span {font-size:.73rem}
       .tools {grid-template-columns:repeat(2,minmax(0,1fr));padding-block:11px 13px;gap:8px}
       .tools :is(input,select) {font-size:1rem;min-height:44px}
@@ -181,24 +219,38 @@
       .title h2 {font-size:1.05rem}
       .meta output {font-size:.75rem}
       .step {gap:3px}
-      .step button {width:33px;min-height:35px}
       .tabs span {display:none}
       .details td:nth-child(n+5) {flex-direction:column}
       .details td:nth-child(-n+4) {font-size:.73rem}
       .tabs button,nav {font-size:.77rem}
-      .legend dt {font-size:.73rem}
       .note svg {display:none}
       .pager :is(button,select) {padding-inline:6px}
       .brand {font-size:1rem}
       nav {gap:9px}
     }
+    @media screen and (max-width:850px) {
+      .hero {flex-wrap:wrap;gap:16px}
+      .group {flex:1 1 auto}
+      .tabs button {min-height:44px}
+      .details a {min-height:44px;display:inline-flex;align-items:center;padding-block:8px;margin-block:-8px}
+      .details a::after {flex-shrink:0}
+      .details small {margin-top:0}
+    }
+    @media screen and (max-width:690px) {
+      .title {min-width:0}
+      .meta h2 {display:grid;gap:1px}
+      .masthead {flex-wrap:wrap;height:auto;padding-block:10px;gap:0 10px}
+      .step button {flex:none}
+      .tabs {width:100%}
+    }
     @media print {
       :root {color-scheme:light;--ink:#000;--muted:#333;--accent:#000;--soft:#eee;--line:#ccc;--warn:#222;--paper:white;--link:black;--bg:white}
       body {padding:0;max-width:none}
-      .hero {padding:0;background:white;color:black}
-      .hero :is(p,time,dt,dd) {color:black}
+      .hero {padding:0;background:white;color:black;display:block}
+      .meter,.group,.masthead {display:none}
+      .hero :is(p,time) {color:black}
       section,.hero {box-shadow:none;border:0}
-      .masthead,.tools,.tabs,.pager,.step,.ring,footer,.note {display:none}
+      .masthead,.tools,.tabs,.pager,.step,footer,.note {display:none}
       .details thead th {position:static}
       .meta,.explain {padding:10px 0}
       .table-scroll {overflow:visible}
@@ -212,13 +264,26 @@
   <header class="masthead">
     <a class="brand" href="#top">
       <svg aria-hidden="true" width="35" height="35" viewBox="0 0 36 36" fill="none">
-        <rect width="36" height="36" rx="11" fill="#0b635f"/>
+        <defs><linearGradient id="shield" x1="0" y1="0" x2=".75" y2="1">
+          <stop stop-color="#15bda2"/><stop offset="1" stop-color="#006250"/>
+        </linearGradient></defs>
+        <rect width="36" height="36" rx="10" fill="url(#shield)"/>
         <path d="M18 6.5 27.5 10v7.3c0 5.4-4.6 10-9.5 12.2-4.9-2.2-9.5-6.8-9.5-12.2V10Z" stroke="white" stroke-width="2" stroke-linejoin="round"/>
         <path d="m13.5 17.7 3 3.2 6-6.3" stroke="#7df6d0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
       Loon AdLite
     </a>
-    <nav aria-label="核查报告"><a href="#overview">来源统计</a><a href="#method">核查方法</a></nav>
+    <div id="sources" class="sources" role="group" aria-label="按来源筛选" hidden>
+      <h2>各来源匹配数</h2>
+    </div>
+    <nav aria-label="核查报告">
+      <a href="#overview">
+        <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17h14M5 13V9m5 4V3m5 10V6"/></svg>来源统计
+      </a>
+      <a href="#method">
+        <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="8"/><path d="M10 9v5m0-8v.1"/></svg>核查方法
+      </a>
+    </nav>
   </header>
   <main>
     <div class="hero">
@@ -229,22 +294,16 @@
           </svg>
           核查于 2026 年 11 月 21 日
         </time>
-        <h1>去广告插件逐项核查</h1>
-        <p>6 个来源中，已读 748 份插件或模块、11 份规则集。另有 254 项返回 HTTP 403，仅收录目录信息。</p>
+        <h1>规则来源核查</h1>
+        <p>已读 748 份插件或模块、11 份规则集。另有 254 项返回 HTTP 403，仅收录目录信息。</p>
       </div>
       <div class="group">
-        <div class="ring" aria-label="已读原文占全部链接的 74.9%">
-          <svg aria-hidden="true" viewBox="0 0 120 120" width="120" height="120" fill="none" stroke-width="10">
-            <circle cx="60" cy="60" r="52" stroke="#f2c17c"/>
-            <circle cx="60" cy="60" r="52" stroke="#7ce4c8" pathLength="100" stroke-dasharray="74.93 100"/>
-          </svg>
-          <b>74.9%<span>已读占比</span></b>
+        <div class="ratio">原文读取率 <strong>74.9%</strong></div>
+        <div class="meter" aria-hidden="true"></div>
+        <div class="legend">
+          <span><i class="dot"></i>已读原文 <b>759</b></span>
+          <span><i class="dot warm"></i>仅目录 <b>254</b></span>
         </div>
-        <dl class="legend">
-          <dt>去重链接</dt><dd>1,013</dd>
-          <dt><i class="dot"></i>已读原文</dt><dd>759</dd>
-          <dt><i class="dot warm"></i>仅目录</dt><dd>254</dd>
-        </dl>
       </div>
     </div>
     <section aria-labelledby="list" id="results">
@@ -338,6 +397,36 @@
       const format = new Intl.NumberFormat('zh-CN').format;
       const tabs = [...verified.querySelectorAll('button')];
       const rows = Array.from(records.rows, row => ({row, ...row.dataset}));
+      // The sidebar and compact source picker share the same selected option.
+      const sources = byId('sources');
+      const sourceButtons = Array.from(source.options, option => {
+        const button = document.createElement('button');
+        const total = document.createElement('span');
+        button.value = option.value;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+        svg.setAttribute('viewBox','0 0 20 20');
+        svg.setAttribute('width','19');
+        svg.setAttribute('height','19');
+        svg.setAttribute('aria-hidden','true');
+        const path = document.createElementNS(svg.namespaceURI,'path');
+        path.setAttribute('fill','none');
+        path.setAttribute('stroke','currentColor');
+        path.setAttribute('stroke-width','1.55');
+        path.setAttribute('stroke-linejoin','round');
+        path.setAttribute('d',option.value
+          ? 'M2 6V5Q2 3 4 3H8L10 5H16Q18 5 18 7V15Q18 17 16 17H4Q2 17 2 15ZM2 8H18'
+          : 'M2 2H8V8H2ZM12 2H18V8H12ZM2 12H8V18H2ZM12 12H18V18H12Z');
+        svg.append(path);
+        button.append(svg,option.textContent,total);
+        button.addEventListener('click', () => {
+          source.value = button.value;
+          filter();
+          if (byId('results').getBoundingClientRect().top < 0)
+            byId('results').scrollIntoView({block:'start'});
+        });
+        sources.append(button);
+        return button;
+      });
       // Keep the original, script-free table. Build only the index a filter needs.
       let names, flags;
       function features({row:{cells:c}, ok}) {
@@ -347,6 +436,9 @@
       let matches = [], status = '', current = 1;
       function draw(jump = false) {
         const total = matches.length;
+        const scope = source.value || kind.value || (status === '1' ? '已读原文' : status === '0' ? '仅目录' : '');
+        query.placeholder = scope ? '在' + scope + '中搜索' : '搜索名称或文件名';
+        query.setAttribute('aria-label', query.placeholder);
         const length = size.value === 'all' ? rows.length : Number(size.value);
         const last = Math.max(1, Math.ceil(total / length));
         current = Math.max(1, Math.min(current, last));
@@ -378,14 +470,24 @@
           normalize(c[0].firstElementChild.textContent + ' ' + c[0].lastElementChild.textContent));
         if (key && !flags) flags = rows.map(features);
         const totals = {'':0, '1':0, '0':0};
+        const bySource = new Map();
         matches = [];
         outer: for (let i=0; i<rows.length; i++) {
           const info = rows[i];
-          if ((src && info.src !== src) || (type && info.kind !== type) || (key && !flags[i][key])) continue;
+          if ((type && info.kind !== type) || (key && !flags[i][key])) continue;
           for (const word of words) if (!names[i].includes(word)) continue outer;
+          if (!status || info.ok === status) {
+            bySource.set(info.src, (bySource.get(info.src) || 0) + 1);
+            bySource.set('', (bySource.get('') || 0) + 1);
+          }
+          if (src && info.src !== src) continue;
           totals['']++;
           totals[info.ok]++;
           if (!status || info.ok === status) matches.push(info.row);
+        }
+        for (const button of sourceButtons) {
+          button.lastElementChild.textContent = format(bySource.get(button.value) || 0);
+          button.setAttribute('aria-pressed', String(button.value === src));
         }
         for (const tab of tabs) {
           tab.setAttribute('aria-pressed', String(tab.value === status));
@@ -436,7 +538,7 @@
       });
       window.addEventListener('afterprint', () => draw());
       filter();
-      byId('filters').hidden = verified.hidden = false;
+      byId('filters').hidden = verified.hidden = sources.hidden = false;
     })();
   </script>
 </body>
